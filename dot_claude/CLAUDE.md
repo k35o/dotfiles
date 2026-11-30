@@ -37,6 +37,8 @@ Claude Code Desktop のセッションの提案（`start_session` の title・pr
 
 コードを書き始める前に、その領域のスキルが一覧にあれば先に起動する（React → practices:react、テスト → practices:testing、Web の UI/CSS → modern-web-guidance）。
 
+見た目が変わる変更（コンポーネント、スタイル、レイアウト、テーマ、デザイントークン、画面の文言）では、それに加えて最初のファイル編集より前に ui-compare で Before を撮る。「色を変えて」「余白を詰めて」「レイアウトを直して」のように見た目を直す依頼はすべて対象にする。dev server や Storybook が動いていなければ自分で起動する。
+
 # 設計・実装の原則
 
 - 後方互換は守らない。互換レイヤー・フォールバック・移行コードを足すのではなく、古いパスを消す。
