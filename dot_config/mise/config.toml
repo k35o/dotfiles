@@ -45,7 +45,7 @@ rust = "1.100.0"
 "npm:vite-plus" = "1.8.0"
 
 # CLI ツール
-awscli = "2.42.2"
+awscli = "2.42.3"
 bat = "0.26.1"
 delta = "0.22.0"
 fzf = "0.75.0"
@@ -56,7 +56,7 @@ gitleaks = "8.30.1"
 jq = "1.8.2"
 opentofu = "1.13.10"
 ripgrep = "16.0.0"
-stripe = "1.55.14"
+stripe = "1.55.15"
 turso = "1.0.34"
 vercel = "66.6.0"
 wrangler = "4.168.0"
@@ -66,7 +66,7 @@ zizmor = "1.33.1"
 # コンテナ（colima が lima の VM で docker エンジンを動かす）
 colima = "0.10.3"
 lima = "2.3.0"
-docker-cli = "29.10.0"
+docker-cli = "29.10.1"
 docker-compose = "5.8.0"
 # docker はプラグインと認証情報ヘルパーを docker-* の名前で探すため、配布物の名前から付け替える
 "github:docker/buildx" = { version = "0.39.1", rename_exe = "docker-buildx" }
