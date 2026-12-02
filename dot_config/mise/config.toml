@@ -39,13 +39,13 @@ chezmoi = "2.74.2"
 rust = "1.100.0"
 
 # npm 製ツール
-"npm:agent-browser" = "0.44.0"
+"npm:agent-browser" = "0.45.0"
 "npm:modern-web-guidance" = "1.0.2"
 "npm:typescript-language-server" = "6.1.0"
 "npm:vite-plus" = "1.8.0"
 
 # CLI ツール
-awscli = "2.42.3"
+awscli = "2.42.4"
 bat = "0.26.1"
 delta = "0.22.0"
 fzf = "0.75.0"
