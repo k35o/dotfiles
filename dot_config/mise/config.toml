@@ -47,6 +47,8 @@ rust = "1.100.1"
 # CLI ツール
 awscli = "2.42.4"
 bat = "0.26.1"
+# mise の cf は Cloud Foundry の CLI を指すので、Cloudflare の cf は npm から入れる
+"npm:cf" = "1.0.0-rc.6"
 delta = "0.22.0"
 fzf = "0.75.0"
 gh = "2.106.0"
@@ -59,7 +61,6 @@ ripgrep = "16.0.0"
 stripe = "1.55.15"
 turso = "1.0.34"
 vercel = "67.0.0"
-wrangler = "4.168.0"
 yazi = "26.9.1"
 zizmor = "1.33.1"
 
