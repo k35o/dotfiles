@@ -11,6 +11,6 @@ fnox-activate() {
 }
 
 # トークンをシェルに常駐させず、CLI を実行するときだけそのサービスの分を渡す
-wrangler() { fnox exec -P cloudflare -- command wrangler "$@"; }
+cf() { fnox exec -P cloudflare -- command cf "$@"; }
 vercel() { fnox exec -P vercel -- command vercel "$@"; }
 turso() { fnox exec -P turso -- command turso "$@"; }
