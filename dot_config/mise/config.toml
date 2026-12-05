@@ -42,6 +42,8 @@ rust = "1.100.1"
 "npm:agent-browser" = "0.45.0"
 "npm:modern-web-guidance" = "1.0.2"
 "npm:typescript-language-server" = "6.1.0"
+# 自作のパッケージで、aube が拒否する「初公開から30日以内のパッケージ名」に当たるため個別に許可する
+"npm:ui-compare" = { version = "0.1.0", allow_low_downloads = true }
 "npm:vite-plus" = "1.8.0"
 
 # CLI ツール
