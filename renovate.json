@@ -8,10 +8,6 @@
   },
   "packageRules": [
     {
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
-    },
-    {
       "description": "actions.lock がコミットを固定するので、ワークフローと composite action の uses はタグ表記のままにする",
       "matchDepTypes": ["action"],
       "matchFileNames": [
