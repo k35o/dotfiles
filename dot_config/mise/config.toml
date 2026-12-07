@@ -31,8 +31,8 @@ cargo_home = "~/.local/share/cargo"
 
 # ランタイム
 [tools]
-node = "26.13.1"
-pnpm = "12.24.0"
+node = "26.14.0"
+pnpm = "12.25.1"
 deno = "2.9.8"
 bun = "1.4.5"
 chezmoi = "2.74.2"
@@ -47,11 +47,11 @@ rust = "1.100.1"
 "npm:vite-plus" = "1.8.0"
 
 # CLI ツール
-awscli = "2.42.5"
-bat = "0.26.1"
+awscli = "2.42.6"
+bat = "0.27.0"
 # mise の cf は Cloud Foundry の CLI を指すので、Cloudflare の cf は npm から入れる
 "npm:cf" = "1.0.0-rc.6"
-delta = "0.22.0"
+delta = "0.23.0"
 fzf = "0.75.0"
 gh = "2.106.0"
 # gh 拡張だが gh-actions-lock 単体でも動く。配布物の名前が OS とアーキテクチャだけなので付け替える
