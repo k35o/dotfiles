@@ -127,6 +127,11 @@
             "type": "command",
             "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/keep-japanese.ts",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/avoid-words.ts",
+            "timeout": 10
           }
         ]
       }

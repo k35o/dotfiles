@@ -8,6 +8,8 @@ import { Buffer } from 'node:buffer';
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
 
+import { proseOf } from './prose.ts';
+
 type Block = { type?: unknown; text?: unknown; thinking?: unknown };
 
 type Entry = {
@@ -42,16 +44,6 @@ to of in on at by for from with into about after before over under until
 and or but so if then than because while when once
 not no now next just also only which what who how why let let's`.split(/\s+/u),
 );
-
-const NOT_PROSE = [
-  /```[\s\S]*?```/gu,
-  /`[^`\n]*`/gu,
-  /\[[^\]]*\]\([^)]*\)/gu,
-  /[\w.:~@%+=&?#-]*[/\\][\w.:~@%+=&?#/\\-]*/gu,
-  /[\w.+-]+@[\w-]+\.[\w.-]+/gu,
-  // 引用した語句は書き手の地の文ではないので、どちらの言語にも数えない
-  /「[^」\n]*」|『[^』\n]*』|"[^"\n]*"|“[^”\n]*”/gu,
-];
 
 const WORD = /(?<!\w)[A-Za-z]+(?:['’][A-Za-z]+)?(?!\w)/gu;
 const HIRAGANA_RUN = /\p{Script=Hiragana}+/gu;
@@ -91,10 +83,7 @@ function languageOf(sentence: string): 'en' | 'ja' | null {
  * 地の文の多くが英語なら true。コード、URL、パス、引用は数えない。
  */
 export function isEnglishProse(text: string): boolean {
-  const prose = NOT_PROSE.reduce(
-    (rest, pattern) => rest.replace(pattern, ' '),
-    text,
-  );
+  const prose = proseOf(text);
   let english = 0;
   let japanese = 0;
   for (const { segment } of SENTENCES.segment(prose)) {
