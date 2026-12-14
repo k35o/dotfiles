@@ -39,3 +39,6 @@ tail -n +2 "$WORDS" | while IFS=$'\t' read -r pattern replacement; do
     printf '%s → %s\n' "$hit" "$replacement"
   done
 done
+
+section '(9) 地の文の体言止め（漢字かカタカナに「。」が続く文。箇条書き、見出し、表、引用の行は除く）'
+awk '/^[[:space:]]*```/{f=!f;next} f{next} /^[[:space:]]*([-*+>|#]|[0-9]+\.)/{next} {print NR":"$0}' "$FILE" | rg '[一-龥ァ-ヶー]。' || true
