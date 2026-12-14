@@ -7,7 +7,7 @@ description: 日本語の文章を書く、書き直すときに使う。ブロ�
 
 日本語の文章を書く、書き直すときの判断基準。表記と語句のルールは`writing-review`と共通の参照ファイルを使う。
 
-- 書き始める前に読む：[../writing-review/references/ai-slop.md](../writing-review/references/ai-slop.md)（AI Slop、比喩動詞、擬人化）
+- 書き始める前に読む：[../writing-review/references/ai-slop.md](../writing-review/references/ai-slop.md)（AI Slop、比喩動詞、擬人化）と[../writing-review/references/words.tsv](../writing-review/references/words.tsv)（言い換える語）
 - 表記ゆれや言い回しに迷ったときに読む：[../writing-review/references/japanese-rules.md](../writing-review/references/japanese-rules.md)
 - 表記の慣習（英日スペースなし、半角英数字、中黒で並列しない、`用語：説明`）は`writing-review`の「観点3: 表記の慣習」に従う
 
@@ -66,7 +66,7 @@ description: 日本語の文章を書く、書き直すときに使う。ブロ�
 
 ## 仕上げ
 
-書き終えたら、次を実行して(3)英日スペース、(5)読点、(6)連続漢字、(7)文体混在の出力を直す。
+書き終えたら、次を実行して(3)英日スペース、(5)読点、(6)連続漢字、(7)文体混在、(8)言い換える語の出力を直す。
 
 ```bash
 bash ${CLAUDE_SKILL_DIR}/../writing-review/scripts/check.sh <file>
