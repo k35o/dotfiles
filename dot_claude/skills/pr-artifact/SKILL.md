@@ -15,7 +15,7 @@ PRのArtifactsタブに文書を載せる。PR本文には最終的な状態の�
 | `計画`         | 本文を見出しで書く大きな変更               | 合意した最終の計画（Markdown）             |
 | `動作確認`     | そのターンでコマンドを実行して確かめたとき | 確かめた結果（Markdown）                   |
 
-名前はこの3つに固定する。`publish`は同じ名前の自分のartifactを新しい版で上書きするので、名前を変えると古いartifactが残って並ぶ。
+名前はこの3つに固定する。PR本文が英語のリポジトリでは`Visual comparison`、`Plan`、`Verification`にする。`publish`は同じ名前の自分のartifactを新しい版で上書きするので、名前を変えると古いartifactが残って並ぶ。
 
 ui-compareを使えなかった見た目の変更では、スクリーンショットをMarkdownにまとめ、`--attach`で画像を添付して`見た目の比較`に載せる。
 
@@ -29,21 +29,21 @@ publishした版は、あとで上書きしても版の履歴に残り、誰で�
 
 ## 載せる手順
 
-1. pushを済ませてからpublishする。artifactはその時点のPRのheadコミットに紐付き、あとからpushすると既定の一覧から消える。
+1. pushを済ませてからpublishする。artifactはその時点のPRのheadコミットに紐付き、あとからpushすると既定の一覧から消える。計画はコードの版に依らないので、`--commit ''`で紐付けずに載せ、pushしても一覧に残す。
 2. 載せるファイルと画像をすべて開き、個人情報、秘密、ユーザー名を含む絶対パスが入っていないか確かめる。k35oのリポジトリはすべてpublicで、artifactも誰でも読める。
 3. 載せる。
 
    ```bash
    gh-pr-artifact publish <PR番号> '.ui-compare/<id>/report.html#見た目の比較'
-   gh-pr-artifact publish <PR番号> 'plan.md#計画'
+   gh-pr-artifact publish <PR番号> 'plan.md#計画' --commit ''
    gh-pr-artifact publish <PR番号> 'verification.md#動作確認' --attach ./after.png
    ```
 
-4. レビュー対応で見た目、計画、確かめた結果が変わったら、pushのあとに同じ名前でpublishし直す。
+4. pushしたら、新しいコミットで確かめ直した`見た目の比較`と`動作確認`を、同じ名前でpublishし直す。確かめ直していない結果は新しいコミットに付け替えず、古いコミットに紐付いたまま一覧から消えるのに任せる。計画は、中身が変わったときだけpublishし直す。
 
 ## 動作確認の書き方
 
-PR本文と同じくですます調で書く。冒頭に「コミット`<短いSHA>`の時点で確かめた結果です。」と時点を書き、項目と結果を表にまとめる。続けて項目ごとに、実行したコマンドと出力を`console`のコードブロックで載せる。手本は[gh-pr-artifactを入れたPRの動作確認](https://github.com/k35o/dotfiles/pull/152/artifacts/1)にある。
+PR本文と同じ言語で書き、日本語ならですます調にする。冒頭に「コミット`<短いSHA>`の時点で確かめた結果です。」と時点を書き、項目と結果を表にまとめる。続けて項目ごとに、実行したコマンドと出力を`console`のコードブロックで載せる。手本は[gh-pr-artifactを入れたPRの動作確認](https://github.com/k35o/dotfiles/pull/152/artifacts/1)にある。
 
 ## Gotcha
 
