@@ -46,6 +46,14 @@
     "skill-creator@claude-plugins-official": true,
     "ui-compare@ui-compare": true
   },
+  "autoMode": {
+    "environment": [
+      "$defaults",
+      "**User's GitHub account**: github.com/k35o — every repository under it is the user's own work, and all non-fork ones are public. Pushing feature branches and opening PRs there is routine; merging stays with the user.",
+      "**User's secrets handling**: secrets are encrypted with fnox and injected per command via `fnox exec -P <profile> -- <command>` (profiles: cloudflare, vercel, turso, anthropic, bot). Reading a value out with `fnox get`, `fnox export` or the macOS keychain is not routine.",
+      "**User's deploy targets**: Vercel, Cloudflare and Turso projects owned by the user. Production deploys run from CI after a merge to main, so changing production from the CLI is not routine."
+    ]
+  },
   "permissions": {
     "defaultMode": "auto",
     "deny": [
@@ -63,6 +71,13 @@
       "Bash(bun create *)",
       "Bash(sudo *)",
       "Bash(git clean *f*)",
+      "Bash(git checkout -- *)",
+      "Bash(git checkout .)",
+      "Bash(git restore *)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)",
+      "Bash(gh pr merge *)",
+      "Bash(gh api *merge*)",
       "Read(**/.env)",
       "Read(**/.env.local)",
       "Read(**/.env.development)",
@@ -73,8 +88,8 @@
       "Read(**/.env.test.local)",
       "Read(**/.env.staging)",
       "Read(**/.env.vault)",
-      "Read(**/.aws/**)",
-      "Read(**/.ssh/**)"
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -84,7 +99,28 @@
     ]
   },
   "sandbox": {
-    "excludedCommands": ["git commit *", "chezmoi *", "pnpm install *"]
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": [
+      "git commit *",
+      "git push *",
+      "gh *",
+      "chezmoi *",
+      "pnpm install *"
+    ],
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org"
+      ]
+    },
+    "credentials": {
+      "envVars": [{ "name": "CLAUDE_CODE_MESSAGING_TOKEN", "mode": "deny" }]
+    }
   },
   "hooks": {
     "PreToolUse": [
@@ -132,6 +168,11 @@
             "type": "command",
             "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/avoid-words.ts",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/check-fast.ts",
+            "timeout": 600
           }
         ]
       }
