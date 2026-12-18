@@ -6,12 +6,14 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 
 export type Memory = { passed: string | null; failures: number };
+
+export type Manager = 'npm' | 'pnpm';
 
 export type HookOutput =
   | { decision: 'block'; reason: string }
@@ -29,6 +31,10 @@ export function declaresCheck(packageJson: unknown): boolean {
   if (!isRecord(packageJson)) return false;
   const { scripts } = packageJson;
   return isRecord(scripts) && typeof scripts[SCRIPT] === 'string';
+}
+
+export function managerOf(dir: string): Manager {
+  return existsSync(join(dir, 'package-lock.json')) ? 'npm' : 'pnpm';
 }
 
 function git(dir: string, args: string[], input?: string): string | null {
@@ -62,10 +68,12 @@ export function fingerprint(dir: string): string | null {
 export function settle({
   fingerprint: current,
   memory,
+  manager,
   run,
 }: {
   fingerprint: string;
   memory: Memory;
+  manager: Manager;
   run: () => boolean;
 }): { memory: Memory; output: HookOutput | null } {
   if (memory.passed === current) return { memory, output: null };
@@ -75,7 +83,7 @@ export function settle({
     return {
       memory: { passed: memory.passed, failures: 0 },
       output: {
-        systemMessage: `${SCRIPT} が${MAX_FAILURES}回続けて落ちたので、Claude への差し戻しをやめました。マージする前に pnpm run ${SCRIPT} を確かめてください。`,
+        systemMessage: `${SCRIPT} が${MAX_FAILURES}回続けて落ちたので、Claude への差し戻しをやめました。マージする前に ${manager} run ${SCRIPT} を確かめてください。`,
       },
     };
   }
@@ -83,7 +91,7 @@ export function settle({
     memory: { passed: memory.passed, failures },
     output: {
       decision: 'block',
-      reason: `${SCRIPT} が落ちました。pnpm run ${SCRIPT} を実行して出力を確かめ、直してください。`,
+      reason: `${SCRIPT} が落ちました。${manager} run ${SCRIPT} を実行して出力を確かめ、直してください。`,
     },
   };
 }
@@ -105,10 +113,10 @@ function parseMemory(value: unknown): Memory {
   };
 }
 
-function runCheck(dir: string): boolean {
+function runCheck(dir: string, manager: Manager): boolean {
   // 検査の出力はファイルのパスやコードを含み、Claude に指示として読ませないよう捨てる。
-  // フックの PATH には mise の shim がないので、プロジェクトの pnpm を mise exec で解決する。
-  const result = spawnSync('mise', ['exec', '--', 'pnpm', 'run', SCRIPT], {
+  // フックの PATH には mise の shim がないので、プロジェクトの npm・pnpm を mise exec で解決する。
+  const result = spawnSync('mise', ['exec', '--', manager, 'run', SCRIPT], {
     cwd: dir,
     stdio: 'ignore',
   });
@@ -125,10 +133,12 @@ function main(): void {
     STATE_DIR,
     `${createHash('sha256').update(dir).digest('hex')}.json`,
   );
+  const manager = managerOf(dir);
   const { memory, output } = settle({
     fingerprint: current,
     memory: parseMemory(readJson(file)),
-    run: () => runCheck(dir),
+    manager,
+    run: () => runCheck(dir, manager),
   });
   mkdirSync(STATE_DIR, { recursive: true });
   writeFileSync(file, JSON.stringify(memory));

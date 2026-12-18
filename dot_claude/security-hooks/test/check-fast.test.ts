@@ -7,6 +7,7 @@ import { join } from 'node:path';
 import {
   declaresCheck,
   fingerprint,
+  managerOf,
   settle,
   type Memory,
 } from '../check-fast.ts';
@@ -32,13 +33,24 @@ describe('declaresCheck', () => {
   });
 });
 
+describe('managerOf', () => {
+  test('repository with package-lock.json runs npm', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'check-fast-'));
+    writeFileSync(join(dir, 'package-lock.json'), '{}');
+    expect(managerOf(dir)).toBe('npm');
+  });
+
+  test('any other repository runs pnpm', () => {
+    expect(managerOf(mkdtempSync(join(tmpdir(), 'check-fast-')))).toBe('pnpm');
+  });
+});
+
 describe('settle', () => {
   test('state already passed is not checked again', () => {
     const memory: Memory = { passed: 'a', failures: 0 };
-    expect(settle({ fingerprint: 'a', memory, run: fails })).toEqual({
-      memory,
-      output: null,
-    });
+    expect(
+      settle({ fingerprint: 'a', memory, manager: 'pnpm', run: fails }),
+    ).toEqual({ memory, output: null });
   });
 
   test('changed state that passes is remembered and lets Claude stop', () => {
@@ -46,15 +58,31 @@ describe('settle', () => {
       settle({
         fingerprint: 'b',
         memory: { passed: 'a', failures: 2 },
+        manager: 'pnpm',
         run: passes,
       }),
     ).toEqual({ memory: { passed: 'b', failures: 0 }, output: null });
+  });
+
+  test('failure in an npm repository points at npm', () => {
+    const { output } = settle({
+      fingerprint: 'b',
+      memory: { passed: 'a', failures: 0 },
+      manager: 'npm',
+      run: fails,
+    });
+    expect(output).toEqual({
+      decision: 'block',
+      reason:
+        'check:fast が落ちました。npm run check:fast を実行して出力を確かめ、直してください。',
+    });
   });
 
   test('changed state that fails is sent back to Claude', () => {
     const { memory, output } = settle({
       fingerprint: 'b',
       memory: { passed: 'a', failures: 0 },
+      manager: 'pnpm',
       run: fails,
     });
     expect(memory).toEqual({ passed: 'a', failures: 1 });
@@ -69,6 +97,7 @@ describe('settle', () => {
     const { memory, output } = settle({
       fingerprint: 'c',
       memory: { passed: 'a', failures: 2 },
+      manager: 'pnpm',
       run: fails,
     });
     expect(memory).toEqual({ passed: 'a', failures: 0 });
