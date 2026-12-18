@@ -99,7 +99,28 @@
     ]
   },
   "sandbox": {
-    "excludedCommands": ["git commit *", "chezmoi *", "pnpm install *"]
+    "enabled": true,
+    "allowUnsandboxedCommands": false,
+    "failIfUnavailable": true,
+    "autoAllowBashIfSandboxed": false,
+    "excludedCommands": [
+      "git commit *",
+      "git push *",
+      "gh *",
+      "chezmoi *",
+      "pnpm install *"
+    ],
+    "network": {
+      "allowedDomains": [
+        "github.com",
+        "api.github.com",
+        "*.githubusercontent.com",
+        "registry.npmjs.org"
+      ]
+    },
+    "credentials": {
+      "envVars": [{ "name": "CLAUDE_CODE_MESSAGING_TOKEN", "mode": "deny" }]
+    }
   },
   "hooks": {
     "PreToolUse": [
