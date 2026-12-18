@@ -12,7 +12,8 @@
   "scripts": {
     "prepare": "vp config",
     "check": "vp check",
-    "check:write": "vp check --fix"
+    "check:write": "vp check --fix",
+    "check:fast": "pnpm run check && bun test --cwd dot_claude/security-hooks && git ls-files -z '*.sh' | xargs -0 -r shellcheck && zizmor --offline ."
   },
   "devDependencies": {
     "@k8o/oxc-config": "1.1.1",
