@@ -88,8 +88,8 @@
       "Read(**/.env.test.local)",
       "Read(**/.env.staging)",
       "Read(**/.env.vault)",
-      "Read(**/.aws/**)",
-      "Read(**/.ssh/**)"
+      "Read(~/.aws/**)",
+      "Read(~/.ssh/**)"
     ],
     "ask": [
       "Bash(git push *)",
