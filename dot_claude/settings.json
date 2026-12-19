@@ -121,7 +121,6 @@
       "gh-pr-artifact *",
       "gh-actions-lock *",
       "chezmoi *",
-      "pnpm install *",
       "tailscale status",
       "tailscale status *",
       "tailscale serve *"
@@ -135,7 +134,12 @@
       ]
     },
     "filesystem": {
-      "allowWrite": ["~/.npm/_cacache", "~/.local/state/mise/tracked-configs"]
+      "allowWrite": [
+        "~/.npm/_cacache",
+        "~/.local/state/mise/tracked-configs",
+        "~/Library/pnpm/store",
+        "~/Library/Caches/pnpm"
+      ]
     },
     "credentials": {
       "envVars": [{ "name": "CLAUDE_CODE_MESSAGING_TOKEN", "mode": "deny" }]
