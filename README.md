@@ -100,11 +100,15 @@ colima start
 
 ## 他人のリポジトリ
 
-`~/oss` の下の他人のリポジトリでは、Claude Code のサンドボックスを有効にする。エージェントの shell が書き込める場所と通信先を OS のレベルで絞り、リポジトリに仕込まれた指示で外に持ち出されるのを防ぐ。設定はリポジトリごとの `.claude/settings.local.json`（git には入らない）:
+Claude Code のサンドボックスは user の設定で全体に効かせているが、リポジトリは自分の `.claude/settings.json` でそれを緩められる。`~/oss` の下の他人のリポジトリでは、次の2つで守る。
 
-```json
-{ "sandbox": { "enabled": true } }
-```
+- リポジトリごとの `.claude/settings.local.json`（git には入らない）に次を置き、リポジトリの設定でサンドボックスを無効にされないようにする
+
+  ```json
+  { "sandbox": { "enabled": true } }
+  ```
+
+- リポジトリの設定にサンドボックスを緩める指定（`excludedCommands` や `allowedDomains` など）があれば、security-hooks の `project-sandbox.ts` が Bash を止める
 
 ## 更新の仕組み
 

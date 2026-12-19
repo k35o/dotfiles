@@ -160,6 +160,11 @@
             "type": "command",
             "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/tailscale-serve.ts",
             "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/project-sandbox.ts",
+            "timeout": 10
           }
         ]
       },
