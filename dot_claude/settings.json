@@ -134,6 +134,9 @@
         "registry.npmjs.org"
       ]
     },
+    "filesystem": {
+      "allowWrite": ["~/.npm/_cacache", "~/.local/state/mise/tracked-configs"]
+    },
     "credentials": {
       "envVars": [{ "name": "CLAUDE_CODE_MESSAGING_TOKEN", "mode": "deny" }]
     }
