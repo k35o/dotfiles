@@ -115,6 +115,8 @@
       "git commit *",
       "git push *",
       "gh *",
+      "gh-pr-artifact *",
+      "gh-actions-lock *",
       "chezmoi *",
       "pnpm install *",
       "tailscale status",
