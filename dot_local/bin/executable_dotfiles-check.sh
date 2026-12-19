@@ -105,14 +105,20 @@ check_stray() {
     name="${entry##*/}"
     [[ " $LOCAL_BIN_ALLOWED " == *" $name "* ]] || printf '管理外のインストール\t%s\n' "$entry"
   done
-  # cask のアプリが置くリンク（Docker Desktop の docker など）だけを許す
+  # cask のアプリが置くリンク（Docker Desktop の docker など）と、Tailscale.app の CLI だけを許す
   for entry in /usr/local/bin/*; do
     [[ -e "$entry" || -L "$entry" ]] || continue
     target="$(readlink "$entry")"
-    if [[ ! -e "$entry" || "$target" != /Applications/*.app/* ]]; then
-      printf '管理外のインストール\t%s\n' "$entry"
-    fi
+    [[ -e "$entry" && "$target" == /Applications/*.app/* ]] && continue
+    is_tailscale_cli "$entry" && continue
+    printf '管理外のインストール\t%s\n' "$entry"
   done
+}
+
+# 公式サイトの Tailscale.app は CLI をリンクではなく本体を呼ぶ sh として置くので、中身で見分ける
+is_tailscale_cli() {
+  [[ -f "$1" && ! -L "$1" ]] || return 1
+  [[ "$(<"$1")" == '#!/bin/sh'$'\n''/Applications/Tailscale.app/Contents/MacOS/Tailscale "$@"' ]]
 }
 
 check_enclave_keys() {
