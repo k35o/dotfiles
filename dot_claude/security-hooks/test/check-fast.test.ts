@@ -8,12 +8,15 @@ import {
   declaresCheck,
   fingerprint,
   managerOf,
+  sandboxSettings,
   settle,
   type Memory,
+  type Outcome,
 } from '../check-fast.ts';
 
-const passes = () => true;
-const fails = () => false;
+const passes = (): Outcome => 'passed';
+const fails = (): Outcome => 'failed';
+const noSandbox = (): Outcome => 'no-sandbox';
 
 describe('declaresCheck', () => {
   test('package.json with check:fast', () => {
@@ -74,7 +77,7 @@ describe('settle', () => {
     expect(output).toEqual({
       decision: 'block',
       reason:
-        'check:fast が落ちました。npm run check:fast を実行して出力を確かめ、直してください。',
+        'check:fast が落ちました。npm run check:fast を実行して出力を確かめ、直してください。このフックは check:fast を、通信なし・書き込みは作業ツリーと一時ディレクトリだけのサンドボックスで動かしています。',
     });
   });
 
@@ -89,7 +92,7 @@ describe('settle', () => {
     expect(output).toEqual({
       decision: 'block',
       reason:
-        'check:fast が落ちました。pnpm run check:fast を実行して出力を確かめ、直してください。',
+        'check:fast が落ちました。pnpm run check:fast を実行して出力を確かめ、直してください。このフックは check:fast を、通信なし・書き込みは作業ツリーと一時ディレクトリだけのサンドボックスで動かしています。',
     });
   });
 
@@ -105,6 +108,45 @@ describe('settle', () => {
       systemMessage:
         'check:fast が3回続けて落ちたので、Claude への差し戻しをやめました。マージする前に pnpm run check:fast を確かめてください。',
     });
+  });
+});
+
+describe('settle without srt', () => {
+  test('the check does not run outside the sandbox and the user is told', () => {
+    const memory: Memory = { passed: 'a', failures: 1 };
+    expect(
+      settle({ fingerprint: 'b', memory, manager: 'pnpm', run: noSandbox }),
+    ).toEqual({
+      memory,
+      output: {
+        systemMessage:
+          'srt（sandbox-runtime）が見つからないので、check:fast を動かしませんでした。サンドボックスの外では動かしません。mise install で srt を入れてください。',
+      },
+    });
+  });
+});
+
+describe('sandboxSettings', () => {
+  test('reads Claude may not do stay denied, with no network and writes only to the work tree', () => {
+    expect(
+      sandboxSettings({
+        permissions: {
+          deny: ['Read(**/.env)', 'Read(~/.ssh/**)', 'Bash(npx *)'],
+          allow: ['Read(~/notes/**)'],
+        },
+      }),
+    ).toEqual({
+      network: { allowedDomains: [], deniedDomains: [] },
+      filesystem: {
+        denyRead: ['**/.env', '~/.ssh'],
+        allowWrite: ['.'],
+        denyWrite: ['.claude/settings.json', '.claude/settings.local.json'],
+      },
+    });
+  });
+
+  test('settings without permissions deny no reads', () => {
+    expect(sandboxSettings(null).filesystem.denyRead).toEqual([]);
   });
 });
 

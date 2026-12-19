@@ -10,6 +10,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
+import { URL } from 'node:url';
 
 export type Memory = { passed: string | null; failures: number };
 
@@ -19,12 +20,44 @@ export type HookOutput =
   | { decision: 'block'; reason: string }
   | { systemMessage: string };
 
+export type Outcome = 'passed' | 'failed' | 'no-sandbox';
+
+export type SandboxSettings = {
+  network: { allowedDomains: string[]; deniedDomains: string[] };
+  filesystem: {
+    denyRead: string[];
+    allowWrite: string[];
+    denyWrite: string[];
+  };
+};
+
 const SCRIPT = 'check:fast';
 const MAX_FAILURES = 3;
 const STATE_DIR = join(homedir(), '.cache', 'security-hooks', 'check-fast');
+const CLAUDE_SETTINGS = new URL('../settings.json', import.meta.url);
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+export function sandboxSettings(claudeSettings: unknown): SandboxSettings {
+  const permissions = isRecord(claudeSettings)
+    ? claudeSettings['permissions']
+    : undefined;
+  const deny = isRecord(permissions) ? permissions['deny'] : undefined;
+  const denyRead = (Array.isArray(deny) ? deny : []).flatMap((rule) => {
+    const path =
+      typeof rule === 'string' ? /^Read\((.+)\)$/.exec(rule)?.[1] : undefined;
+    return path === undefined ? [] : [path.replace(/\/\*\*$/, '')];
+  });
+  return {
+    network: { allowedDomains: [], deniedDomains: [] },
+    filesystem: {
+      denyRead,
+      allowWrite: ['.'],
+      denyWrite: ['.claude/settings.json', '.claude/settings.local.json'],
+    },
+  };
 }
 
 export function declaresCheck(packageJson: unknown): boolean {
@@ -74,10 +107,21 @@ export function settle({
   fingerprint: string;
   memory: Memory;
   manager: Manager;
-  run: () => boolean;
+  run: () => Outcome;
 }): { memory: Memory; output: HookOutput | null } {
   if (memory.passed === current) return { memory, output: null };
-  if (run()) return { memory: { passed: current, failures: 0 }, output: null };
+  const outcome = run();
+  if (outcome === 'passed') {
+    return { memory: { passed: current, failures: 0 }, output: null };
+  }
+  if (outcome === 'no-sandbox') {
+    return {
+      memory,
+      output: {
+        systemMessage: `srt（sandbox-runtime）が見つからないので、${SCRIPT} を動かしませんでした。サンドボックスの外では動かしません。mise install で srt を入れてください。`,
+      },
+    };
+  }
   const failures = memory.failures + 1;
   if (failures >= MAX_FAILURES) {
     return {
@@ -91,12 +135,12 @@ export function settle({
     memory: { passed: memory.passed, failures },
     output: {
       decision: 'block',
-      reason: `${SCRIPT} が落ちました。${manager} run ${SCRIPT} を実行して出力を確かめ、直してください。`,
+      reason: `${SCRIPT} が落ちました。${manager} run ${SCRIPT} を実行して出力を確かめ、直してください。このフックは ${SCRIPT} を、通信なし・書き込みは作業ツリーと一時ディレクトリだけのサンドボックスで動かしています。`,
     },
   };
 }
 
-function readJson(path: string): unknown {
+function readJson(path: string | URL): unknown {
   try {
     return JSON.parse(readFileSync(path, 'utf8'));
   } catch {
@@ -113,14 +157,31 @@ function parseMemory(value: unknown): Memory {
   };
 }
 
-function runCheck(dir: string, manager: Manager): boolean {
+function runCheck(dir: string, manager: Manager): Outcome {
+  const settings = join(STATE_DIR, 'srt-settings.json');
+  writeFileSync(
+    settings,
+    JSON.stringify(sandboxSettings(readJson(CLAUDE_SETTINGS))),
+  );
   // 検査の出力はファイルのパスやコードを含み、Claude に指示として読ませないよう捨てる。
   // フックの PATH には mise の shim がないので、プロジェクトの npm・pnpm を mise exec で解決する。
-  const result = spawnSync('mise', ['exec', '--', manager, 'run', SCRIPT], {
-    cwd: dir,
-    stdio: 'ignore',
-  });
-  return result.status === 0;
+  const result = spawnSync(
+    'srt',
+    [
+      '--settings',
+      settings,
+      '--',
+      'mise',
+      'exec',
+      '--',
+      manager,
+      'run',
+      SCRIPT,
+    ],
+    { cwd: dir, stdio: 'ignore' },
+  );
+  if (result.error) return 'no-sandbox';
+  return result.status === 0 ? 'passed' : 'failed';
 }
 
 function main(): void {
@@ -134,13 +195,13 @@ function main(): void {
     `${createHash('sha256').update(dir).digest('hex')}.json`,
   );
   const manager = managerOf(dir);
+  mkdirSync(STATE_DIR, { recursive: true });
   const { memory, output } = settle({
     fingerprint: current,
     memory: parseMemory(readJson(file)),
     manager,
     run: () => runCheck(dir, manager),
   });
-  mkdirSync(STATE_DIR, { recursive: true });
   writeFileSync(file, JSON.stringify(memory));
   if (output) process.stdout.write(JSON.stringify(output));
 }
