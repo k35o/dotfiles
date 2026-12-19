@@ -54,6 +54,9 @@
       "**User's deploy targets**: Vercel, Cloudflare and Turso projects owned by the user. Production deploys run from CI after a merge to main, so changing production from the CLI is not routine."
     ]
   },
+  "env": {
+    "DO_NOT_TRACK": "1"
+  },
   "permissions": {
     "defaultMode": "auto",
     "deny": [
