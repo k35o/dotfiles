@@ -78,6 +78,9 @@
       "Bash(git stash clear*)",
       "Bash(gh pr merge *)",
       "Bash(gh api *merge*)",
+      "Bash(tailscale funnel *)",
+      "Bash(tailscale serve set-config *)",
+      "Bash(tailscale serve advertise *)",
       "Read(**/.env)",
       "Read(**/.env.local)",
       "Read(**/.env.development)",
@@ -90,6 +93,11 @@
       "Read(**/.env.vault)",
       "Read(~/.aws/**)",
       "Read(~/.ssh/**)"
+    ],
+    "allow": [
+      "Bash(tailscale status)",
+      "Bash(tailscale status *)",
+      "Bash(tailscale serve status *)"
     ],
     "ask": [
       "Bash(git push *)",
@@ -108,9 +116,13 @@
       "git push *",
       "gh *",
       "chezmoi *",
-      "pnpm install *"
+      "pnpm install *",
+      "tailscale status",
+      "tailscale status *",
+      "tailscale serve *"
     ],
     "network": {
+      "allowLocalBinding": true,
       "allowedDomains": [
         "github.com",
         "api.github.com",
