@@ -127,7 +127,6 @@
       "allowLocalBinding": true,
       "allowedDomains": [
         "github.com",
-        "api.github.com",
         "*.githubusercontent.com",
         "registry.npmjs.org"
       ]
