@@ -147,6 +147,16 @@
         ]
       },
       {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/cd-excluded.ts",
+            "timeout": 10
+          }
+        ]
+      },
+      {
         "matcher": "mcp__.*__wrap_up",
         "hooks": [
           {
