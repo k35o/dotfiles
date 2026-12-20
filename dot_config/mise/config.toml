@@ -43,7 +43,6 @@ chezmoi = "2.74.2"
 # mise の cf は Cloud Foundry の CLI を指すので、Cloudflare の cf は npm から入れる
 "npm:cf" = "1.0.0-rc.6"
 delta = "0.23.0"
-fzf = "0.75.0"
 gh = "2.106.0"
 # gh 拡張だが単体でも動く。配布物の名前が OS とアーキテクチャだけなので付け替える
 "github:github/gh-actions-lock" = { version = "0.5.1", rename_exe = "gh-actions-lock" }
