@@ -4,18 +4,18 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
 
 ## 構成
 
-| ディレクトリ / ファイル                                          | 展開先              | 内容                                                                                                                                              |
-| ---------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `dot_claude/`                                                    | `~/.claude/`        | Claude Code 設定。`settings.json`、`CLAUDE.md`、statusline、セキュリティガイダンス、スキル集、security-hooks（TypeScript 製の PreToolUse フック） |
-| `dot_zshrc` `dot_zshenv` `dot_gitconfig` `dot_npmrc.tmpl`        | `~/`                | シェル・git・npm の設定                                                                                                                           |
-| `empty_dot_zprofile` `empty_dot_bashrc` `empty_dot_bash_profile` | `~/`                | 空のまま管理する。インストーラが PATH などを書き足すと `chezmoi status` に差分として出る                                                          |
-| `private_dot_ssh/`                                               | `~/.ssh/`           | `config`（github.com で Secure Enclave の鍵を使う）                                                                                               |
-| `dot_config/`                                                    | `~/.config/`        | mise / fnox / zsh / git / pnpm                                                                                                                    |
-| `dot_docker/`                                                    | `~/.docker/`        | compose と buildx のプラグイン（mise の shims へのリンク）と、`config.json` のうち認証情報の保存先だけ                                            |
-| `dot_local/bin/`                                                 | `~/.local/bin/`     | `dotfiles-check.sh`（更新の件数と、宣言外のインストールの検出）                                                                                   |
-| `dot_local/libexec/`                                             | `~/.local/libexec/` | `gh-auth-token`（pnpm の `tokenHelper` が呼ぶ）                                                                                                   |
-| `private_Library/`                                               | `~/Library/`        | pnpm の設定（`config.yaml` への symlink と空の `auth.ini`）、LaunchAgent                                                                          |
-| `run_once_*.sh` `run_after_*.sh` `run_onchange_*.sh`             | —                   | `chezmoi apply` 時に実行されるスクリプト                                                                                                          |
+| ディレクトリ / ファイル                                          | 展開先              | 内容                                                                                                                                  |
+| ---------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `dot_claude/`                                                    | `~/.claude/`        | Claude Code 設定。`settings.json`、`CLAUDE.md`、セキュリティガイダンス、スキル集、security-hooks（TypeScript 製の PreToolUse フック） |
+| `dot_zshrc` `dot_zshenv` `dot_gitconfig` `dot_npmrc.tmpl`        | `~/`                | シェル・git・npm の設定                                                                                                               |
+| `empty_dot_zprofile` `empty_dot_bashrc` `empty_dot_bash_profile` | `~/`                | 空のまま管理する。インストーラが PATH などを書き足すと `chezmoi status` に差分として出る                                              |
+| `private_dot_ssh/`                                               | `~/.ssh/`           | `config`（github.com で Secure Enclave の鍵を使う）                                                                                   |
+| `dot_config/`                                                    | `~/.config/`        | mise / fnox / zsh / git / pnpm                                                                                                        |
+| `dot_docker/`                                                    | `~/.docker/`        | compose と buildx のプラグイン（mise の shims へのリンク）と、`config.json` のうち認証情報の保存先だけ                                |
+| `dot_local/bin/`                                                 | `~/.local/bin/`     | `dotfiles-check.sh`（更新の件数と、宣言外のインストールの検出）                                                                       |
+| `dot_local/libexec/`                                             | `~/.local/libexec/` | `gh-auth-token`（pnpm の `tokenHelper` が呼ぶ）                                                                                       |
+| `private_Library/`                                               | `~/Library/`        | pnpm の設定（`config.yaml` への symlink と空の `auth.ini`）、LaunchAgent                                                              |
+| `run_once_*.sh` `run_after_*.sh` `run_onchange_*.sh`             | —                   | `chezmoi apply` 時に実行されるスクリプト                                                                                              |
 
 `.chezmoiignore` に載っているファイル（この README、`package.json` などリポジトリ運用専用のファイル）はホームに展開されない。
 
@@ -114,8 +114,8 @@ Claude Code のサンドボックスは user の設定で全体に効かせて�
 
 - `ds` エイリアスで、mise 自身と Claude Code を更新し、リポジトリを pull して適用し、宣言どおりにツールを入れ、使われなくなったバージョンを消す。colima が動いていれば、VM の中の docker エンジンも更新する
 - LaunchAgent `io.github.k35o.dotfiles-check` が1時間ごとに `dotfiles-check.sh check` を実行する
-  - upstream との差分コミット数を `~/.cache/dotfiles-notify/count` にキャッシュし、zsh のプロンプトと Claude Code の statusline に `dotfiles ⇣N` として表示する
-  - 宣言と手元のずれ（chezmoi ソースの rebase 詰まりや未 push のコミット、未反映の差分、mise の宣言外のものと判断していない backend、管理外のインストール先、Secure Enclave の鍵の有無と期限、1年以上書き換えていない秘密、`~/oss` でサンドボックスが無効なリポジトリ、外部からの接続をすべて断っていないファイアウォール）を点検し、種類が変わったときに macOS の通知を出す。内訳は `dotfiles-check.sh doctor`
+  - upstream との差分コミット数を `~/.cache/dotfiles-notify/count` にキャッシュし、zsh のプロンプトに `dotfiles ⇣N` として表示する
+  - 宣言と手元のずれ（chezmoi ソースの rebase 詰まりや未 push のコミット、未反映の差分、mise の宣言外のものと判断していない backend、管理外のインストール先、Secure Enclave の鍵の有無と期限、1年以上書き換えていない秘密、外部からの接続をすべて断っていないファイアウォール）を点検し、種類が変わったときに macOS の通知を出す。内訳は `dotfiles-check.sh doctor`
 - chezmoi のソース（`~/.local/share/chezmoi`）では直接コミットしない。変更は開発用の clone から PR で入れる
 
 ### mise の外にあるもの

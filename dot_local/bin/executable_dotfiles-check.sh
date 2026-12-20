@@ -2,7 +2,7 @@
 # Keep the dotfiles healthy: count pending upstream updates and detect drift from
 # what mise / chezmoi declare.
 # Subcommands:
-#   refresh  Fetch and recount upstream commits (cache consumed by the zsh prompt / statusline).
+#   refresh  Fetch and recount upstream commits (cache consumed by the zsh prompt).
 #   check    refresh, then detect drift and send a macOS notification when its kinds change.
 #   doctor   Print the detected drift.
 
@@ -154,18 +154,6 @@ check_secret_age() {
   fi
 }
 
-check_oss_sandbox() {
-  local dir unsandboxed=""
-  for dir in "$HOME/oss"/*/; do
-    [[ -d "$dir.git" || -f "$dir.git" ]] || continue
-    jq -e '.sandbox.enabled == true' "$dir.claude/settings.local.json" >/dev/null 2>&1 && continue
-    unsandboxed="${unsandboxed:+$unsandboxed }$(basename "$dir")"
-  done
-  if [[ -n "$unsandboxed" ]]; then
-    printf 'サンドボックス\t~/oss で無効: %s（.claude/settings.local.json に sandbox.enabled: true を入れる）\n' "$unsandboxed"
-  fi
-}
-
 check_firewall() {
   local fw=/usr/libexec/ApplicationFirewall/socketfilterfw
   [[ -x "$fw" ]] || return 0
@@ -181,7 +169,6 @@ collect_issues() {
   check_stray
   check_enclave_keys
   check_secret_age
-  check_oss_sandbox
   check_firewall
 }
 

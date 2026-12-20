@@ -11,11 +11,6 @@
   "disableAgentView": true,
   "enableAllProjectMcpServers": false,
   "cleanupPeriodDays": 14,
-  "tui": "fullscreen",
-  "statusLine": {
-    "type": "command",
-    "command": "$HOME/.claude/statusline.sh"
-  },
   "worktree": {
     "symlinkDirectories": ["node_modules"]
   },
@@ -41,7 +36,6 @@
     "theme@k8o": true,
     "guard@k8o": true,
     "practices@k8o": true,
-    "typescript-lsp@claude-plugins-official": true,
     "cloudflare@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "ui-compare@ui-compare": true
