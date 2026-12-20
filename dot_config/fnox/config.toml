@@ -10,10 +10,6 @@ age-bot = { type = "age", recipients = [
   "age1l26yrvtrts6l27g0ewc0ulk9qyk49x05nk72ds5e9uczvq8jeg3sqn0era",
 ], identity = { provider = "keychain", value = "age-key-bot" }, daemon_cache = false }
 
-[mcp]
-tools = ["exec"]
-secrets = []
-
 [profiles.bot.secrets]
 K35O_BOT_CLIENT_ID= { provider = "age-bot", value = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBYVmx3eUEyOExvZ1JxMkt4VlZ2WUNHb09nMUJBZ1JRczd4YkZUb1BoVkdBCnhiaXczckxic2QrTXNFU3RmOXlVTGt6cUpiL0pRVE9UR0tQM2U4V2lrVTgKLT4gNi1ncmVhc2UgN3l7YyBjKiBZVyBsdlpIClRSUWUrc0ZVWFZkVlpLWGVaTlpDaUNpcE9uRGFNZWNRTTViV21CWHVDcFEvOFhsSXZPcHQwZwotLS0gTUk4RmZaUmFNYzcrODhHcE5XdEVQYVZvNVdoMG5SYVRTRiswcWkwZ0Vqdwrke3dWBxpjLQeIo2sFzae88crH9nt/Wlsiw6tf88hbXmDnxSO0iJigPBwPM5lgE3KztFnO" }
 K35O_BOT_APP_ID= { provider = "age-bot", value = "YWdlLWVuY3J5cHRpb24ub3JnL3YxCi0+IFgyNTUxOSBROUR4S3FyQkxkVDg2eDhOTHFReTRCU1ROREJMNXdtY0kxNGkzYkdFUHl3CjhHVEh4ak4relJyMXk1N3AwckNHakNqclREZkpMOUd2cjc0dE5adm82Zm8KLT4ga2A6PiJuejMtZ3JlYXNlCjVQY2RhZwotLS0gZHBqZ1prdUFhNHNCQW5HWlJZUzR4ZWlNN0VRMG1IZEJKQUxuYUxHQ083QQqAU0fmYEYShZnQhymd4uROgMYWueaJr3p+4mBHYAZMoj7SS4KZf1g=" }

@@ -1,4 +1,4 @@
-# シェルの起動を速く保つため、mise は shims だけを PATH に通す（全機能は mise-activate）
+# シェルの起動を速く保つため、mise は shims だけを PATH に通す
 typeset -U path
 path=("$HOME/.local/bin" "$HOME/.local/share/mise/shims" $path)
 
