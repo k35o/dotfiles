@@ -100,18 +100,22 @@ colima start
 
 ## 他人のリポジトリ
 
-`~/oss` の下の他人のリポジトリでは、Claude Code のサンドボックスを有効にする。エージェントの shell が書き込める場所と通信先を OS のレベルで絞り、リポジトリに仕込まれた指示で外に持ち出されるのを防ぐ。設定はリポジトリごとの `.claude/settings.local.json`（git には入らない）:
+Claude Code のサンドボックスは user の設定で全体に効かせているが、リポジトリは自分の `.claude/settings.json` でそれを緩められる。`~/oss` の下の他人のリポジトリでは、次の2つで守る。
 
-```json
-{ "sandbox": { "enabled": true } }
-```
+- リポジトリごとの `.claude/settings.local.json`（git には入らない）に次を置き、リポジトリの設定でサンドボックスを無効にされないようにする
+
+  ```json
+  { "sandbox": { "enabled": true } }
+  ```
+
+- リポジトリの設定にサンドボックスを緩める指定（`excludedCommands` や `allowedDomains` など）があれば、security-hooks の `project-sandbox.ts` が Bash を止める
 
 ## 更新の仕組み
 
 - `ds` エイリアスで、mise 自身と Claude Code を更新し、リポジトリを pull して適用し、宣言どおりにツールを入れ、使われなくなったバージョンを消す。colima が動いていれば、VM の中の docker エンジンも更新する
 - LaunchAgent `io.github.k35o.dotfiles-check` が1時間ごとに `dotfiles-check.sh check` を実行する
   - upstream との差分コミット数を `~/.cache/dotfiles-notify/count` にキャッシュし、zsh のプロンプトと Claude Code の statusline に `dotfiles ⇣N` として表示する
-  - 宣言と手元のずれ（chezmoi ソースの rebase 詰まりや未 push のコミット、未反映の差分、mise の宣言外のものと判断していない backend、管理外のインストール先、Secure Enclave の鍵の有無と期限、1年以上書き換えていない秘密、`~/oss` でサンドボックスが無効なリポジトリ）を点検し、種類が変わったときに macOS の通知を出す。内訳は `dotfiles-check.sh doctor`
+  - 宣言と手元のずれ（chezmoi ソースの rebase 詰まりや未 push のコミット、未反映の差分、mise の宣言外のものと判断していない backend、管理外のインストール先、Secure Enclave の鍵の有無と期限、1年以上書き換えていない秘密、`~/oss` でサンドボックスが無効なリポジトリ、外部からの接続をすべて断っていないファイアウォール）を点検し、種類が変わったときに macOS の通知を出す。内訳は `dotfiles-check.sh doctor`
 - chezmoi のソース（`~/.local/share/chezmoi`）では直接コミットしない。変更は開発用の clone から PR で入れる
 
 ### mise の外にあるもの

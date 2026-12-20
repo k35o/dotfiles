@@ -39,6 +39,7 @@ chezmoi = "2.74.2"
 rust = "1.100.1"
 
 # npm 製ツール
+"npm:@anthropic-ai/sandbox-runtime" = "0.0.83"
 "npm:agent-browser" = "0.45.0"
 "npm:modern-web-guidance" = "1.0.2"
 "npm:typescript-language-server" = "6.1.0"

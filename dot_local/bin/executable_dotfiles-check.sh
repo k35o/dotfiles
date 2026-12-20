@@ -166,6 +166,14 @@ check_oss_sandbox() {
   fi
 }
 
+check_firewall() {
+  local fw=/usr/libexec/ApplicationFirewall/socketfilterfw
+  [[ -x "$fw" ]] || return 0
+  if [[ "$("$fw" --getblockall 2>/dev/null)" != *"blocking all"* ]]; then
+    printf 'ファイアウォール\t外部からの接続をすべて断っていない（システム設定 > ネットワーク > ファイアウォール > オプションで「外部からの接続をすべてブロック」を入れる）\n'
+  fi
+}
+
 collect_issues() {
   check_source
   check_pending
@@ -174,6 +182,7 @@ collect_issues() {
   check_enclave_keys
   check_secret_age
   check_oss_sandbox
+  check_firewall
 }
 
 notify_if_changed() {

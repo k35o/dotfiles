@@ -54,6 +54,9 @@
       "**User's deploy targets**: Vercel, Cloudflare and Turso projects owned by the user. Production deploys run from CI after a merge to main, so changing production from the CLI is not routine."
     ]
   },
+  "env": {
+    "DO_NOT_TRACK": "1"
+  },
   "permissions": {
     "defaultMode": "auto",
     "deny": [
@@ -112,24 +115,29 @@
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": false,
     "excludedCommands": [
-      "git commit *",
-      "git push *",
       "gh *",
       "gh-pr-artifact *",
       "gh-actions-lock *",
       "chezmoi *",
-      "pnpm install *",
       "tailscale status",
       "tailscale status *",
       "tailscale serve *"
     ],
     "network": {
       "allowLocalBinding": true,
+      "allowMachLookup": ["com.apple.ctkd.*"],
       "allowedDomains": [
         "github.com",
-        "api.github.com",
         "*.githubusercontent.com",
         "registry.npmjs.org"
+      ]
+    },
+    "filesystem": {
+      "allowWrite": [
+        "~/.npm/_cacache",
+        "~/.local/state/mise/tracked-configs",
+        "~/Library/pnpm/store",
+        "~/Library/Caches/pnpm"
       ]
     },
     "credentials": {
@@ -153,7 +161,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/cd-excluded.ts",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/sandbox-pitfalls.ts",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/tailscale-serve.ts",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "$HOME/.claude/security-hooks/run-hook.sh $HOME/.claude/security-hooks/project-sandbox.ts",
             "timeout": 10
           }
         ]

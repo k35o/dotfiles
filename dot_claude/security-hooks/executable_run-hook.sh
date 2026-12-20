@@ -35,7 +35,9 @@ elif command -v mise >/dev/null 2>&1; then
 fi
 
 if [[ -n "$MISE_BIN" ]]; then
-  exec "$MISE_BIN" exec bun -- bun "$SCRIPT" "$@"
+  # プロジェクトの mise.toml はサンドボックスの中から書き換えられ、信頼されていなければ
+  # mise ごと失敗してフックが黙って効かなくなるので、ホームを基準に解決する
+  exec "$MISE_BIN" -C "$HOME" exec bun -- bun "$SCRIPT" "$@"
 fi
 
 # Last resort: any bun on PATH. Scripts only need a working bun.
