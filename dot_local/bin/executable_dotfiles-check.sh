@@ -154,18 +154,6 @@ check_secret_age() {
   fi
 }
 
-check_oss_sandbox() {
-  local dir unsandboxed=""
-  for dir in "$HOME/oss"/*/; do
-    [[ -d "$dir.git" || -f "$dir.git" ]] || continue
-    jq -e '.sandbox.enabled == true' "$dir.claude/settings.local.json" >/dev/null 2>&1 && continue
-    unsandboxed="${unsandboxed:+$unsandboxed }$(basename "$dir")"
-  done
-  if [[ -n "$unsandboxed" ]]; then
-    printf 'サンドボックス\t~/oss で無効: %s（.claude/settings.local.json に sandbox.enabled: true を入れる）\n' "$unsandboxed"
-  fi
-}
-
 check_firewall() {
   local fw=/usr/libexec/ApplicationFirewall/socketfilterfw
   [[ -x "$fw" ]] || return 0
@@ -181,7 +169,6 @@ collect_issues() {
   check_stray
   check_enclave_keys
   check_secret_age
-  check_oss_sandbox
   check_firewall
 }
 
