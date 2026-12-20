@@ -7,8 +7,6 @@
 
 新しい秘密は「CLI が日常的に使う API キー → そのサービスの profile（`--provider age`）」「機密 → `bot`（`--provider age-bot`）」に振り分ける。`fnox get` や `security find-generic-password` で値を直接読まない。
 
-注意: `mcp__plugin_mcp_fnox__exec` は値が空のことがある（`[mcp] secrets=[]` / 起動時スナップショット）。確実なのは Bash CLI の `fnox exec`。
-
 # 説明の置き場所
 
 説明は種類ごとに置き場所を決め、同じ内容を重複させない。
