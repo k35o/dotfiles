@@ -115,8 +115,6 @@
     "failIfUnavailable": true,
     "autoAllowBashIfSandboxed": false,
     "excludedCommands": [
-      "git commit *",
-      "git push *",
       "gh *",
       "gh-pr-artifact *",
       "gh-actions-lock *",
@@ -127,6 +125,7 @@
     ],
     "network": {
       "allowLocalBinding": true,
+      "allowMachLookup": ["com.apple.ctkd.*"],
       "allowedDomains": [
         "github.com",
         "*.githubusercontent.com",

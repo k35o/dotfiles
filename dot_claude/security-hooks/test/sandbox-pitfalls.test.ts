@@ -11,7 +11,7 @@ const excluded = await loadExcludedCommands();
 
 describe('loadExcludedCommands', () => {
   test('reads the excluded commands from settings.json', () => {
-    expect(excluded).toContain('git commit *');
+    expect(excluded).toContain('chezmoi *');
     expect(excluded).toContain('gh *');
     expect(excluded).toContain('tailscale serve *');
   });
@@ -69,7 +69,7 @@ describe('findPitfall', () => {
   });
 
   test('chain of excluded commands only passes', () => {
-    expect(findPitfall('git commit -m x && git push', excluded)).toBeNull();
+    expect(findPitfall('gh pr view 1 && gh pr checks 1', excluded)).toBeNull();
   });
 
   test('sandboxed commands only pass', () => {
@@ -107,15 +107,15 @@ describe('findPitfall', () => {
     });
   });
 
-  test('commit message through $(cat <<EOF) is blocked', () => {
+  test('PR body through $(cat <<EOF) is blocked', () => {
     expect(
       findPitfall(
-        `git commit -m "$(cat <<'EOF'\nfix: a\n\nbody\nEOF\n)"`,
+        `gh pr create --body "$(cat <<'EOF'\nfix: a\n\nbody\nEOF\n)"`,
         excluded,
       ),
     ).toEqual({
       kind: 'stays-inside',
-      excluded: `git commit -m "$(cat <<'EOF'\nfix: a\n\nbody\nEOF\n)"`,
+      excluded: `gh pr create --body "$(cat <<'EOF'\nfix: a\n\nbody\nEOF\n)"`,
       others: [],
       syntax: ['substitution'],
     });
