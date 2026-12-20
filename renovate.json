@@ -16,13 +16,5 @@
       ],
       "pinDigests": false
     }
-  ],
-  "customManagers": [
-    {
-      "customType": "regex",
-      "managerFilePatterns": ["/^dot_config/zsh/aliases\\.zsh$/"],
-      "matchStrings": ["npm:(?<depName>ccusage)@(?<currentValue>[0-9.]+)"],
-      "datasourceTemplate": "npm"
-    }
   ]
 }
