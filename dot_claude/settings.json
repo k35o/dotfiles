@@ -11,7 +11,6 @@
   "disableAgentView": true,
   "enableAllProjectMcpServers": false,
   "cleanupPeriodDays": 14,
-  "tui": "fullscreen",
   "worktree": {
     "symlinkDirectories": ["node_modules"]
   },
