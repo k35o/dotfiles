@@ -2,7 +2,7 @@
 # Keep the dotfiles healthy: count pending upstream updates and detect drift from
 # what mise / chezmoi declare.
 # Subcommands:
-#   refresh  Fetch and recount upstream commits (cache consumed by the zsh prompt / statusline).
+#   refresh  Fetch and recount upstream commits (cache consumed by the zsh prompt).
 #   check    refresh, then detect drift and send a macOS notification when its kinds change.
 #   doctor   Print the detected drift.
 
