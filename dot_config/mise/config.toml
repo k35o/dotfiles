@@ -23,19 +23,12 @@ disable_backends = [
 # 「attestation がない」という mise-versions の回答も GitHub に確かめ直す
 paranoid = ["provenance"]
 
-# 既定の ~/.rustup・~/.cargo は rustup の公式インストーラと共用になるため、
-# mise 管理のものだけを置く場所に分ける
-[settings.rust]
-rustup_home = "~/.local/share/rustup"
-cargo_home = "~/.local/share/cargo"
-
 # ランタイム
 [tools]
 node = "26.15.1"
 pnpm = "12.25.1"
 bun = "1.4.5"
 chezmoi = "2.74.2"
-rust = "1.100.1"
 
 # npm 製ツール
 "npm:@anthropic-ai/sandbox-runtime" = "0.0.83"
