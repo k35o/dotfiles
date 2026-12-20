@@ -6,8 +6,15 @@
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { homedir } from 'node:os';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
 import { URL } from 'node:url';
@@ -40,7 +47,10 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-export function sandboxSettings(claudeSettings: unknown): SandboxSettings {
+export function sandboxSettings(
+  claudeSettings: unknown,
+  tempDir: string,
+): SandboxSettings {
   const permissions = isRecord(claudeSettings)
     ? claudeSettings['permissions']
     : undefined;
@@ -54,7 +64,7 @@ export function sandboxSettings(claudeSettings: unknown): SandboxSettings {
     network: { allowedDomains: [], deniedDomains: [] },
     filesystem: {
       denyRead,
-      allowWrite: ['.'],
+      allowWrite: ['.', tempDir],
       denyWrite: ['.claude/settings.json', '.claude/settings.local.json'],
     },
   };
@@ -158,30 +168,40 @@ function parseMemory(value: unknown): Memory {
 }
 
 function runCheck(dir: string, manager: Manager): Outcome {
-  const settings = join(STATE_DIR, 'srt-settings.json');
-  writeFileSync(
-    settings,
-    JSON.stringify(sandboxSettings(readJson(CLAUDE_SETTINGS))),
-  );
-  // 検査の出力はファイルのパスやコードを含み、Claude に指示として読ませないよう捨てる。
-  // フックの PATH には mise の shim がないので、プロジェクトの npm・pnpm を mise exec で解決する。
-  const result = spawnSync(
-    'srt',
-    [
-      '--settings',
+  const tempDir = mkdtempSync(join(tmpdir(), 'check-fast-'));
+  try {
+    const settings = join(STATE_DIR, 'srt-settings.json');
+    writeFileSync(
       settings,
-      '--',
-      'mise',
-      'exec',
-      '--',
-      manager,
-      'run',
-      SCRIPT,
-    ],
-    { cwd: dir, stdio: 'ignore' },
-  );
-  if (result.error) return 'no-sandbox';
-  return result.status === 0 ? 'passed' : 'failed';
+      JSON.stringify(sandboxSettings(readJson(CLAUDE_SETTINGS), tempDir)),
+    );
+    // 検査の出力はファイルのパスやコードを含み、Claude に指示として読ませないよう捨てる。
+    // フックの PATH には mise の shim がないので、プロジェクトの npm・pnpm を mise exec で解決する。
+    // srt は中の TMPDIR を CLAUDE_CODE_TMPDIR（なければ作られていない /tmp/claude）にするので、作った一時フォルダを渡す。
+    const result = spawnSync(
+      'srt',
+      [
+        '--settings',
+        settings,
+        '--',
+        'mise',
+        'exec',
+        '--',
+        manager,
+        'run',
+        SCRIPT,
+      ],
+      {
+        cwd: dir,
+        stdio: 'ignore',
+        env: { ...process.env, CLAUDE_CODE_TMPDIR: tempDir },
+      },
+    );
+    if (result.error) return 'no-sandbox';
+    return result.status === 0 ? 'passed' : 'failed';
+  } finally {
+    rmSync(tempDir, { recursive: true, force: true });
+  }
 }
 
 function main(): void {

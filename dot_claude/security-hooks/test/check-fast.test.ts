@@ -127,26 +127,31 @@ describe('settle without srt', () => {
 });
 
 describe('sandboxSettings', () => {
-  test('reads Claude may not do stay denied, with no network and writes only to the work tree', () => {
+  test('reads Claude may not do stay denied, with no network and writes only to the work tree and the given temp dir', () => {
     expect(
-      sandboxSettings({
-        permissions: {
-          deny: ['Read(**/.env)', 'Read(~/.ssh/**)', 'Bash(npx *)'],
-          allow: ['Read(~/notes/**)'],
+      sandboxSettings(
+        {
+          permissions: {
+            deny: ['Read(**/.env)', 'Read(~/.ssh/**)', 'Bash(npx *)'],
+            allow: ['Read(~/notes/**)'],
+          },
         },
-      }),
+        '/tmp/check-fast-x',
+      ),
     ).toEqual({
       network: { allowedDomains: [], deniedDomains: [] },
       filesystem: {
         denyRead: ['**/.env', '~/.ssh'],
-        allowWrite: ['.'],
+        allowWrite: ['.', '/tmp/check-fast-x'],
         denyWrite: ['.claude/settings.json', '.claude/settings.local.json'],
       },
     });
   });
 
   test('settings without permissions deny no reads', () => {
-    expect(sandboxSettings(null).filesystem.denyRead).toEqual([]);
+    expect(
+      sandboxSettings(null, '/tmp/check-fast-x').filesystem.denyRead,
+    ).toEqual([]);
   });
 });
 
