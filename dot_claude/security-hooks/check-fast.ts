@@ -17,6 +17,7 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import process from 'node:process';
+import { text } from 'node:stream/consumers';
 import { URL } from 'node:url';
 
 export type Memory = { passed: string | null; failures: number };
@@ -87,6 +88,19 @@ function git(dir: string, args: string[], input?: string): string | null {
     maxBuffer: 512 * 1024 * 1024,
   });
   return result.status === 0 ? result.stdout : null;
+}
+
+// CLAUDE_PROJECT_DIR は worktree のセッションでも元のチェックアウトを指すので、フックに渡る cwd から作業ツリーを求める
+export function workTreeOf(payload: string): string | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(payload);
+  } catch {
+    return null;
+  }
+  const cwd = isRecord(value) ? value['cwd'] : undefined;
+  if (typeof cwd !== 'string' || cwd === '') return null;
+  return git(cwd, ['rev-parse', '--show-toplevel'])?.trim() || null;
 }
 
 export function fingerprint(dir: string): string | null {
@@ -204,10 +218,11 @@ function runCheck(dir: string, manager: Manager): Outcome {
   }
 }
 
-function main(): void {
+async function main(): Promise<void> {
   if (process.env['ENABLE_CHECK_FAST'] === '0') return;
-  const dir = process.env['CLAUDE_PROJECT_DIR'];
-  if (!dir || !declaresCheck(readJson(join(dir, 'package.json')))) return;
+  const dir = workTreeOf(await text(process.stdin));
+  if (dir === null || !declaresCheck(readJson(join(dir, 'package.json'))))
+    return;
   const current = fingerprint(dir);
   if (current === null) return;
   const file = join(
@@ -228,7 +243,7 @@ function main(): void {
 
 if (import.meta.main) {
   try {
-    main();
+    await main();
   } catch {
     // fail open
   }

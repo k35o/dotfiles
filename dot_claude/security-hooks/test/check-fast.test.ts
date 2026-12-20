@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -10,6 +10,7 @@ import {
   managerOf,
   sandboxSettings,
   settle,
+  workTreeOf,
   type Memory,
   type Outcome,
 } from '../check-fast.ts';
@@ -155,33 +156,59 @@ describe('sandboxSettings', () => {
   });
 });
 
-describe('fingerprint', () => {
-  const git = (dir: string, ...args: string[]) =>
-    spawnSync(
-      'git',
-      [
-        '-C',
-        dir,
-        '-c',
-        'user.name=test',
-        '-c',
-        'user.email=test@example.com',
-        '-c',
-        'commit.gpgsign=false',
-        ...args,
-      ],
-      { encoding: 'utf8' },
+const git = (dir: string, ...args: string[]) =>
+  spawnSync(
+    'git',
+    [
+      '-C',
+      dir,
+      '-c',
+      'user.name=test',
+      '-c',
+      'user.email=test@example.com',
+      '-c',
+      'commit.gpgsign=false',
+      ...args,
+    ],
+    { encoding: 'utf8' },
+  );
+
+const repo = () => {
+  const dir = mkdtempSync(join(tmpdir(), 'check-fast-'));
+  git(dir, 'init', '--quiet');
+  writeFileSync(join(dir, 'a.txt'), 'one\n');
+  git(dir, 'add', '.');
+  git(dir, 'commit', '--quiet', '-m', 'init');
+  return dir;
+};
+
+describe('workTreeOf', () => {
+  test('a session in a worktree checks that worktree, not the main checkout', () => {
+    const main = repo();
+    const worktree = join(mkdtempSync(join(tmpdir(), 'check-fast-')), 'wt');
+    git(main, 'worktree', 'add', '--quiet', worktree);
+    mkdirSync(join(worktree, 'sub'));
+    expect(workTreeOf(JSON.stringify({ cwd: join(worktree, 'sub') }))).toBe(
+      realpathSync(worktree),
     );
+  });
 
-  const repo = () => {
-    const dir = mkdtempSync(join(tmpdir(), 'check-fast-'));
-    git(dir, 'init', '--quiet');
-    writeFileSync(join(dir, 'a.txt'), 'one\n');
-    git(dir, 'add', '.');
-    git(dir, 'commit', '--quiet', '-m', 'init');
-    return dir;
-  };
+  test('a session outside a git repository checks nothing', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'check-fast-'));
+    expect(workTreeOf(JSON.stringify({ cwd }))).toBeNull();
+  });
 
+  test('an empty cwd checks nothing rather than the directory the hook runs in', () => {
+    expect(workTreeOf(JSON.stringify({ cwd: '' }))).toBeNull();
+  });
+
+  test('input without cwd checks nothing', () => {
+    expect(workTreeOf('{}')).toBeNull();
+    expect(workTreeOf('')).toBeNull();
+  });
+});
+
+describe('fingerprint', () => {
   test('same state gives the same value', () => {
     const dir = repo();
     expect(fingerprint(dir)).toBe(fingerprint(dir));
