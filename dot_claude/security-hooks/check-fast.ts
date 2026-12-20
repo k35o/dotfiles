@@ -170,7 +170,7 @@ function parseMemory(value: unknown): Memory {
 function runCheck(dir: string, manager: Manager): Outcome {
   const tempDir = mkdtempSync(join(tmpdir(), 'check-fast-'));
   try {
-    const settings = join(STATE_DIR, 'srt-settings.json');
+    const settings = join(tempDir, 'srt-settings.json');
     writeFileSync(
       settings,
       JSON.stringify(sandboxSettings(readJson(CLAUDE_SETTINGS), tempDir)),
