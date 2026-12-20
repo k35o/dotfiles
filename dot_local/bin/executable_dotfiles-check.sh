@@ -169,7 +169,7 @@ check_oss_sandbox() {
 check_firewall() {
   local fw=/usr/libexec/ApplicationFirewall/socketfilterfw
   [[ -x "$fw" ]] || return 0
-  if [[ "$("$fw" --getglobalstate 2>/dev/null)" != *"State = "[12]* || "$("$fw" --getblockall 2>/dev/null)" != *enabled* ]]; then
+  if [[ "$("$fw" --getblockall 2>/dev/null)" != *"blocking all"* ]]; then
     printf 'ファイアウォール\t外部からの接続をすべて断っていない（システム設定 > ネットワーク > ファイアウォール > オプションで「外部からの接続をすべてブロック」を入れる）\n'
   fi
 }
