@@ -26,23 +26,23 @@ paranoid = ["provenance"]
 # ランタイム
 [tools]
 node = "26.15.1"
-pnpm = "12.25.1"
+pnpm = "12.29.0"
 bun = "1.4.5"
-chezmoi = "2.74.2"
+chezmoi = "2.75.0"
 
 # npm 製ツール
 "npm:@anthropic-ai/sandbox-runtime" = "0.0.83"
 "npm:agent-browser" = "0.45.0"
-"npm:modern-web-guidance" = "1.0.2"
+"npm:modern-web-guidance" = "1.0.4"
 # 自作のパッケージで、aube が拒否する「初公開から30日以内のパッケージ名」に当たるため個別に許可する
 "npm:ui-compare" = { version = "0.1.0", allow_low_downloads = true }
-"npm:vite-plus" = "1.8.0"
+"npm:vite-plus" = "1.10.0"
 
 # CLI ツール
 # mise の cf は Cloud Foundry の CLI を指すので、Cloudflare の cf は npm から入れる
-"npm:cf" = "1.0.0-rc.6"
+"npm:cf" = "1.1.0"
 delta = "0.23.0"
-gh = "2.106.0"
+gh = "2.107.0"
 # gh 拡張だが単体でも動く。配布物の名前が OS とアーキテクチャだけなので付け替える
 "github:github/gh-actions-lock" = { version = "0.5.1", rename_exe = "gh-actions-lock" }
 "github:github/gh-pr-artifact" = { version = "0.5.1", rename_exe = "gh-pr-artifact" }
@@ -50,17 +50,17 @@ gitleaks = "8.30.1"
 jq = "1.8.2"
 ripgrep = "16.0.0"
 turso = "1.0.34"
-vercel = "68.0.0"
+vercel = "68.10.0"
 zizmor = "1.33.1"
 
 # コンテナ（colima が lima の VM で docker エンジンを動かす）
 colima = "0.10.3"
-lima = "2.3.0"
-docker-cli = "29.10.1"
+lima = "2.3.1"
+docker-cli = "29.10.2"
 docker-compose = "5.8.1"
 # docker はプラグインと認証情報ヘルパーを docker-* の名前で探すため、配布物の名前から付け替える
 "github:docker/buildx" = { version = "0.39.1", rename_exe = "docker-buildx" }
-"github:docker/docker-credential-helpers" = { version = "0.9.13", asset_pattern = "docker-credential-osxkeychain-*.darwin-arm64", rename_exe = "docker-credential-osxkeychain" }
+"github:docker/docker-credential-helpers" = { version = "0.9.14", asset_pattern = "docker-credential-osxkeychain-*.darwin-arm64", rename_exe = "docker-credential-osxkeychain" }
 
 # シークレット管理
-fnox = "1.50.0"
+fnox = "1.52.0"
