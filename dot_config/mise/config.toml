@@ -40,7 +40,6 @@ chezmoi = "2.74.2"
 "npm:vite-plus" = "1.8.0"
 
 # CLI ツール
-bat = "0.27.0"
 # mise の cf は Cloud Foundry の CLI を指すので、Cloudflare の cf は npm から入れる
 "npm:cf" = "1.0.0-rc.6"
 delta = "0.23.0"
