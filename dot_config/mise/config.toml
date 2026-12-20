@@ -52,7 +52,6 @@ jq = "1.8.2"
 ripgrep = "16.0.0"
 turso = "1.0.34"
 vercel = "68.0.0"
-yazi = "26.9.1"
 zizmor = "1.33.1"
 
 # コンテナ（colima が lima の VM で docker エンジンを動かす）
