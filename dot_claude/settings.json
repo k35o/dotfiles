@@ -11,6 +11,7 @@
   "disableAgentView": true,
   "enableAllProjectMcpServers": false,
   "cleanupPeriodDays": 14,
+  "desktopSessionCleanupPeriodDays": 14,
   "worktree": {
     "symlinkDirectories": ["node_modules"]
   },
