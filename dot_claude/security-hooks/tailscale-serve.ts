@@ -29,7 +29,9 @@ function isAllowedServe(args: string[]): boolean {
 
 export function findDisallowedServe(command: string): string | null {
   for (const { command: segment } of scanCommands(command)) {
-    const [name, subcommand, ...args] = segment.split(/\s+/u);
+    const [name, subcommand, ...args] = segment
+      .replace(/\s+2>&1$/u, '')
+      .split(/\s+/u);
     if (name !== 'tailscale' || subcommand !== 'serve') continue;
     if (!isAllowedServe(args)) return segment;
   }

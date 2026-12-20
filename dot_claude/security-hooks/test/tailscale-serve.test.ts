@@ -7,6 +7,8 @@ describe('findDisallowedServe', () => {
     'tailscale serve --bg 5287',
     'tailscale serve status',
     'tailscale serve status --json',
+    'tailscale serve status 2>&1',
+    'tailscale serve --bg 5287 2>&1',
     'tailscale serve --https=443 off',
     'tailscale serve reset',
     'tailscale serve --help',
