@@ -208,7 +208,12 @@ function runCheck(dir: string, manager: Manager): Outcome {
       {
         cwd: dir,
         stdio: 'ignore',
-        env: { ...process.env, CLAUDE_CODE_TMPDIR: tempDir },
+        // npm pack は既定のキャッシュ（~/.npm）に書けないと落ちるので、キャッシュも一時フォルダに置く
+        env: {
+          ...process.env,
+          CLAUDE_CODE_TMPDIR: tempDir,
+          npm_config_cache: join(tempDir, 'npm'),
+        },
       },
     );
     if (result.error) return 'no-sandbox';
