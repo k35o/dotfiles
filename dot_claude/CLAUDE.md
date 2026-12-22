@@ -31,7 +31,7 @@ Claude Code Desktop のセッションの提案（`start_session` の title・pr
 
 # 着手前の認識合わせ
 
-実装・設計のタスクは、着手前に認識合わせの要否を判断する。依頼が曖昧・領域が不慣れ・影響が大きい場合は、先に grilling スキル（インタビュー＋盲点列挙）を走らせてから作業に入る。
+実装・設計のタスクは、着手前に認識合わせの要否を判断する。ユーザーの答えによって作るものが変わる点が残っているときは、先に grilling スキル（インタビュー＋盲点列挙）を走らせてから作業に入る。残っていなければ、そのまま作業に入る。
 
 コードを書き始める前に、その領域のスキルが一覧にあれば先に起動する（React → practices:react、TypeScript → practices:typescript、テスト → practices:testing、Web の UI/CSS → modern-web-guidance）。
 
