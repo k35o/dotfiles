@@ -1,11 +1,13 @@
 ---
 name: pr-artifact
-description: PRのArtifactsタブに、ui-compareのBefore/Afterレポート、大きな変更の計画、実際に確かめた動作確認の結果を載せるときに使う。見た目が変わるPRや大きな変更のPRを作ったとき、レビュー対応でpushし直したときにも使う。Claude DesktopのArtifactsやGitHub Actionsのartifactには使わない。
+description: k35oのリポジトリのPRで、ui-compareのBefore/Afterレポート、大きな変更の計画、実際に確かめた動作確認の結果をArtifactsタブに載せるときに使う。見た目が変わるPRや大きな変更のPRを作ったとき、レビュー対応でpushし直したときにも使う。k35o以外のリポジトリのPRや、Claude DesktopのArtifacts、GitHub Actionsのartifactには使わない。
 ---
 
 # PR Artifact
 
 PRのArtifactsタブに文書を載せる。PR本文には最終的な状態の要約だけを書き、Before/After、計画、動作確認の中身はartifactに置く。
+
+使うのはk35oのリポジトリのPRだけにする。ほかのリポジトリでは、Before/Afterの画像をPR本文に載せる。
 
 ## 載せるもの
 
