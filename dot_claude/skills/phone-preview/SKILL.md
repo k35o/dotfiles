@@ -15,7 +15,7 @@ Mac とスマートフォンは同じ tailnet に入っていて、tailnet の S
    tailscale status --json
    ```
 
-2. dev サーバーを `127.0.0.1` の決まったポートで、`run_in_background` で起動する。vite には、1 の名前を許すホストとして渡す。
+2. dev サーバーを `127.0.0.1` の決まったポートで、`run_in_background` で起動する。vite には、1 の名前を許すホストとして渡す。ここでは Claude Desktop の `preview_start` を使わない。1 の名前を `.claude/launch.json` に書くことになり、公開するリポジトリに入るおそれがある。
 
    ```bash
    __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=<名前> pnpm exec vite dev --host 127.0.0.1 --port 5287 --strictPort
