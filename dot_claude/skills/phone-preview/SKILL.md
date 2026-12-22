@@ -1,6 +1,6 @@
 ---
 name: phone-preview
-description: 手元の dev サーバーの画面を、スマートフォンで実際に開いて触れるようにするときに使う。「スマホで見たい」「iPhoneで触りたい」「携帯から確認したい」「スクショじゃなくて実機で見たい」と言われたときにも使う。Tailscale の tailscale serve で、自分の tailnet の端末だけに出す。
+description: 手元の dev サーバーの画面を、スマートフォンの実機で開いて触れるようにするときに使う。Tailscale の tailscale serve で、自分の tailnet の端末だけに出す。
 ---
 
 # phone-preview
