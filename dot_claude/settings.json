@@ -133,7 +133,8 @@
         "~/.npm/_cacache",
         "~/.local/state/mise/tracked-configs",
         "~/Library/pnpm/store",
-        "~/Library/Caches/pnpm"
+        "~/Library/Caches/pnpm",
+        "/private/tmp/pnpm-**"
       ]
     },
     "credentials": {
