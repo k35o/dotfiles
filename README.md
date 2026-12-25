@@ -98,6 +98,16 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
 colima start
 ```
 
+## リポジトリごとの接続先
+
+Claude Code のサンドボックスからの接続先のうち、どのマシンでも要るものは `dot_claude/settings.json` の `allowedDomains` に置く。特定のリポジトリでだけ要るものは、そのリポジトリの `.claude/settings.local.json`（git には入らず、worktree からも読まれる）に `WebFetch` の許可として書く。この許可は、サンドボックスの中のコマンドにも適用される。
+
+```json
+{ "permissions": { "allow": ["WebFetch(domain:fonts.googleapis.com)"] } }
+```
+
+同じファイルの `sandbox.network.allowedDomains` に書くと、security-hooks の `project-sandbox.ts` が Bash を止める。
+
 ## 他人のリポジトリ
 
 Claude Code のサンドボックスは user の設定で全体に効かせているが、リポジトリは自分の `.claude/settings.json` でそれを緩められる。`~/oss` の下の他人のリポジトリでは、次の2つで守る。

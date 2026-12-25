@@ -75,7 +75,12 @@
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
       "Bash(gh pr merge *)",
-      "Bash(gh api *merge*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api */merges*)",
+      "Bash(gh api *mergePullRequest*)",
+      "Bash(gh api *mergeBranch*)",
+      "Bash(gh api *enablePullRequest*Merge*)",
+      "Bash(gh api *enqueuePullRequest*)",
       "Bash(tailscale funnel *)",
       "Bash(tailscale serve set-config *)",
       "Bash(tailscale serve advertise *)",
@@ -120,7 +125,7 @@
     ],
     "network": {
       "allowLocalBinding": true,
-      "allowMachLookup": ["com.apple.ctkd.*"],
+      "allowMachLookup": ["com.apple.ctkd.*", "com.apple.FSEvents"],
       "allowedDomains": [
         "github.com",
         "*.githubusercontent.com",
