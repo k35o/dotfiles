@@ -120,7 +120,7 @@
     ],
     "network": {
       "allowLocalBinding": true,
-      "allowMachLookup": ["com.apple.ctkd.*"],
+      "allowMachLookup": ["com.apple.ctkd.*", "com.apple.FSEvents"],
       "allowedDomains": [
         "github.com",
         "*.githubusercontent.com",
