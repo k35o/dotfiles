@@ -2,3 +2,5 @@ minimumReleaseAge: 10080
 saveExact: true
 blockExoticSubdeps: true
 trustPolicy: no-downgrade
+# 既定と同じ場所。書かないと、Claude Code のサンドボックスの中で pnpm が別の store に切り替える。
+storeDir: ~/Library/pnpm/store
