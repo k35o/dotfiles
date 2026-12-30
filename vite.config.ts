@@ -5,9 +5,7 @@ export default defineConfig({
   fmt: {
     ...fmt,
     ignorePatterns: [
-      ...(fmt.ignorePatterns ?? []),
       'dot_claude/skills/**',
-      'pnpm-lock.yaml',
       // fnox が自動生成・追記するため整形対象から除外（vp と書式がブレる）
       'dot_config/fnox/config.toml',
       // chezmoi の modify テンプレートで、拡張子は展開先に合わせた .json だが中身は Go テンプレート
@@ -16,7 +14,6 @@ export default defineConfig({
   },
   lint: {
     extends: [base],
-    ignorePatterns: ['dot_claude/skills/**'],
     options: {
       reportUnusedDisableDirectives: 'error',
     },
