@@ -7,13 +7,9 @@
  */
 
 import process from 'node:process';
-import { text } from 'node:stream/consumers';
 
+import { readCommand } from './payload.ts';
 import { scanCommands } from './sandbox-pitfalls.ts';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function isAllowedServe(args: string[]): boolean {
   const [first, second, ...rest] = args;
@@ -48,16 +44,9 @@ export function denyReason(serve: string): string {
   ].join('\n');
 }
 
-function commandOf(raw: string): string {
-  const value: unknown = raw.trim() ? JSON.parse(raw) : {};
-  if (!isRecord(value) || !isRecord(value['tool_input'])) return '';
-  const { command } = value['tool_input'];
-  return typeof command === 'string' ? command : '';
-}
-
 async function main(): Promise<void> {
   if (process.env['ENABLE_TAILSCALE_SERVE_GUARD'] === '0') return;
-  const command = commandOf(await text(process.stdin));
+  const command = await readCommand();
   if (!command) return;
   const serve = findDisallowedServe(command);
   if (!serve) return;

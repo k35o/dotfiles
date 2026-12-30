@@ -8,8 +8,9 @@
 
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
-import { text } from 'node:stream/consumers';
 import { URL } from 'node:url';
+
+import { isRecord, readCommand } from './payload.ts';
 
 export type Syntax =
   | 'substitution'
@@ -35,10 +36,6 @@ export type Pitfall =
 // ホームからではなくこのファイルから辿るのは、リポジトリのままテストしても
 // chezmoi の展開先で動かしても、同じ設定を読めるようにするため
 const SETTINGS = new URL('../settings.json', import.meta.url);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export async function loadExcludedCommands(): Promise<string[]> {
   const settings: unknown = JSON.parse(await readFile(SETTINGS, 'utf8'));
@@ -258,16 +255,9 @@ export function denyReason(pitfall: Pitfall): string {
   }
 }
 
-function commandOf(raw: string): string {
-  const value: unknown = raw.trim() ? JSON.parse(raw) : {};
-  if (!isRecord(value) || !isRecord(value['tool_input'])) return '';
-  const { command } = value['tool_input'];
-  return typeof command === 'string' ? command : '';
-}
-
 async function main(): Promise<void> {
   if (process.env['ENABLE_SANDBOX_PITFALLS_GUARD'] === '0') return;
-  const command = commandOf(await text(process.stdin));
+  const command = await readCommand();
   if (!command) return;
   const pitfall = findPitfall(command, await loadExcludedCommands());
   if (!pitfall) return;

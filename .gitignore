@@ -26,6 +26,8 @@ node_modules
 settings.local.json
 
 # fnox
+# age 秘密鍵は macOS キーチェーンで管理する。万一ファイルに書き出しても commit しない。
+age.txt
 # リポジトリ内で `fnox set` を実行すると、グローバル設定ではなくカレント
 # ディレクトリに fnox.toml が作られる。秘密を紛れ込ませないため ignore する。
 fnox.toml
