@@ -10,6 +10,8 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import process from 'node:process';
 
+import { isRecord } from './payload.ts';
+
 export type Loosening = { file: string; key: string; value: unknown };
 
 const isTrue = (value: unknown): boolean => value === true;
@@ -40,10 +42,6 @@ const LOOSENING_KEYS = [
 >;
 
 const SETTINGS_FILES = ['.claude/settings.json', '.claude/settings.local.json'];
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function valueAt(settings: unknown, key: string): unknown {
   let value = settings;

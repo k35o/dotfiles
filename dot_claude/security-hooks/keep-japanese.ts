@@ -4,10 +4,10 @@
  * Disable: ENABLE_KEEP_JAPANESE=0
  */
 
-import { Buffer } from 'node:buffer';
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
 
+import { isRecord, readPayload } from './payload.ts';
 import { proseOf } from './prose.ts';
 
 type Block = { type?: unknown; text?: unknown; thinking?: unknown };
@@ -59,10 +59,6 @@ const REWRITE =
   '最後の回答が英語で書かれています。ユーザーは日本語でのやり取りを求めているので、同じ内容を日本語で書き直してください。前置きや謝罪は要りません。';
 const REWRITE_BOX =
   '「次の一手」の箱の recap か ask が英語です。日本語に書き直して、もう一度呼んでください。';
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 // 日本語の文に混ざる英語は名詞（識別子や用語）で、文法を担うのは助詞（ひらがな）。
 // 英字とかなの量を比べると、英単語の多い日本語の文と日本語の固有名詞を含む英語の文を
@@ -214,14 +210,6 @@ export function stopDecision(
   if (payload.stop_hook_active) return null;
   if (!isEnglishProse(payload.last_assistant_message ?? '')) return null;
   return { decision: 'block', reason: REWRITE };
-}
-
-async function readPayload(): Promise<Record<string, unknown>> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  const payload: unknown = raw.trim() ? JSON.parse(raw) : {};
-  return isRecord(payload) ? payload : {};
 }
 
 function decide(

@@ -14,7 +14,6 @@
  * 常に exit 0（fail open）。
  */
 
-import { Buffer } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import {
   mkdirSync,
@@ -29,10 +28,7 @@ import { homedir } from 'node:os';
 import { basename, extname, join } from 'node:path';
 import process from 'node:process';
 
-type HookPayload = {
-  tool_name?: string;
-  tool_input?: Record<string, unknown>;
-};
+import { isRecord, readPayload } from './payload.ts';
 
 export type Syntax = { line: string | null; block: boolean };
 
@@ -230,23 +226,20 @@ function readCurrent(filePath: string): string {
   }
 }
 
-async function readPayload(): Promise<HookPayload> {
-  const chunks: Buffer[] = [];
-  for await (const chunk of process.stdin) chunks.push(chunk as Buffer);
-  const raw = Buffer.concat(chunks).toString('utf8');
-  return raw.trim() ? (JSON.parse(raw) as HookPayload) : {};
-}
-
 async function main(): Promise<number> {
   if (process.env['ENABLE_COMMENT_GUARD'] === '0') return 0;
 
-  const payload = await readPayload();
-  const input = payload.tool_input ?? {};
+  const { tool_name: toolName, tool_input: toolInput } = await readPayload();
+  const input = isRecord(toolInput) ? toolInput : {};
   const filePath = String(input['file_path'] ?? '');
   if (!filePath) return 0;
 
   const current = readCurrent(filePath);
-  const proposed = proposedContent(payload.tool_name ?? '', input, current);
+  const proposed = proposedContent(
+    typeof toolName === 'string' ? toolName : '',
+    input,
+    current,
+  );
   if (proposed === null) return 0;
 
   const syntax = syntaxOf(filePath, proposed);

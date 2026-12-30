@@ -20,6 +20,8 @@ import process from 'node:process';
 import { text } from 'node:stream/consumers';
 import { URL } from 'node:url';
 
+import { isRecord } from './payload.ts';
+
 export type Memory = { passed: string | null; failures: number };
 
 export type Manager = 'npm' | 'pnpm';
@@ -43,10 +45,6 @@ const SCRIPT = 'check:fast';
 const MAX_FAILURES = 3;
 const STATE_DIR = join(homedir(), '.cache', 'security-hooks', 'check-fast');
 const CLAUDE_SETTINGS = new URL('../settings.json', import.meta.url);
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 export function sandboxSettings(
   claudeSettings: unknown,

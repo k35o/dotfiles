@@ -9,6 +9,7 @@ import process from 'node:process';
 import { text } from 'node:stream/consumers';
 import { URL } from 'node:url';
 
+import { isRecord } from './payload.ts';
 import { proseOf } from './prose.ts';
 
 export type Word = { pattern: RegExp; replacement: string };
@@ -26,10 +27,6 @@ const WORD_LIST = new URL(
   '../skills/writing-review/references/words.tsv',
   import.meta.url,
 );
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
 
 function parseWords(tsv: string): Word[] {
   return tsv
