@@ -51,6 +51,12 @@ describe('scanCommands', () => {
     ).toEqual(['gh pr view $(git branch | head -1)']);
   });
 
+  test('keeps separators and quotes inside backticks in one command', () => {
+    expect(
+      scanCommands('echo "`a | b "c"; d`" && e').map(({ text }) => text),
+    ).toEqual(['echo "`a | b "c"; d`"', 'e']);
+  });
+
   test('skips heredoc bodies', () => {
     expect(
       scanCommands("git commit -F - <<'EOF'\nfix: a; b\nEOF\necho done").map(
@@ -187,6 +193,11 @@ describe('findPitfall', () => {
     ['double quotes', 'echo "$(gh pr view 1)"', 'substitution'],
     ['nested $( )', 'echo "$(echo "$(gh pr view 1)")"', 'substitution'],
     ['process substitution', 'cat <(gh pr view 1)', 'process-substitution'],
+    ['backticks', 'PR=`gh pr view 1`', 'substitution'],
+    ['backticks in double quotes', 'echo "a `gh pr view 1` b"', 'substitution'],
+    ['nested backticks', 'echo `echo \\`gh pr view 1\\``', 'substitution'],
+    ['backticks in $( )', 'echo $(echo `gh pr view 1`)', 'substitution'],
+    ['$( ) in backticks', 'echo `echo $(gh pr view 1)`', 'substitution'],
   ] as const)('gh inside %s is blocked', (_, command, syntax) => {
     expect(findPitfall(command, excluded)).toEqual({
       kind: 'stays-inside',
@@ -254,6 +265,8 @@ describe('findPitfall', () => {
     ['arithmetic', 'echo $((1+2)) && ls'],
     ['the length of an array', `echo \${#arr[@]}; ls`],
     ['escaped backticks', 'gh pr comment 1 --body "a \\`b\\` c"'],
+    ['gh in escaped backticks', 'echo "a \\`gh pr view 1\\` c"'],
+    ['gh in single-quoted backticks', "echo 'a `gh pr view 1` c'"],
   ])('%s passes', (_, command) => {
     expect(findPitfall(command, excluded)).toBeNull();
   });
