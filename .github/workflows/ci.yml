@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: pnpm ci
 
-      - name: Run lint and format check
+      - name: Run lint, format and type check
         run: pnpm check
 
   security-hooks:

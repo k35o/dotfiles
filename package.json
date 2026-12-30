@@ -11,12 +11,13 @@
   "type": "module",
   "scripts": {
     "prepare": "vp config",
-    "check": "vp check",
+    "check": "vp check && tsc --noEmit",
     "check:write": "vp check --fix",
     "check:fast": "pnpm run check && bun test ./test/security-hooks && git ls-files -z '*.sh' | xargs -0 -r shellcheck && zizmor --offline ."
   },
   "devDependencies": {
     "@k8o/oxc-config": "1.1.1",
+    "@types/bun": "1.5.0",
     "@types/node": "26.6.12",
     "typescript": "7.1.2",
     "vite-plus": "1.11.1"

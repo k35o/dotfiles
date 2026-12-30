@@ -142,7 +142,7 @@ Homebrew は使わない。mise で入れられないものは配布元から直
 
 ```sh
 pnpm install
-pnpm check        # lint + format (vite-plus)
+pnpm check        # lint + format (vite-plus) + 型検査 (tsc)
 bun test ./test/security-hooks
 ```
 

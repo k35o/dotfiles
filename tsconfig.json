@@ -17,7 +17,7 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "noUncheckedIndexedAccess": true,
-    "types": ["node"]
+    "types": ["node", "bun"]
   },
-  "include": ["vite.config.ts"]
+  "include": ["vite.config.ts", "dot_claude/security-hooks", "test"]
 }
