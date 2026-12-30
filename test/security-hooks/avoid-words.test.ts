@@ -69,18 +69,6 @@ describe('stopDecision', () => {
     ).toBeNull();
   });
 
-  test('rewrite after a send-back passes even if a word remains', () => {
-    expect(
-      stopDecision(
-        {
-          last_assistant_message: '値は設定から導出します。',
-          stop_hook_active: true,
-        },
-        words,
-      ),
-    ).toBeNull();
-  });
-
   test('turn without a final answer passes', () => {
     expect(stopDecision({}, words)).toBeNull();
   });

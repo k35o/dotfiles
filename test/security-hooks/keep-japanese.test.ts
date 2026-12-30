@@ -298,12 +298,6 @@ describe('stopDecision', () => {
     expect(stopDecision({ last_assistant_message: JAPANESE })).toBeNull();
   });
 
-  test('rewrite after a send-back passes even if it is English', () => {
-    expect(
-      stopDecision({ last_assistant_message: ENGLISH, stop_hook_active: true }),
-    ).toBeNull();
-  });
-
   test('turn without a final answer passes', () => {
     expect(stopDecision({})).toBeNull();
   });

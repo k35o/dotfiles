@@ -9,6 +9,7 @@ import process from 'node:process';
 import { text } from 'node:stream/consumers';
 import { URL } from 'node:url';
 
+import { oncePerTurn } from './once.ts';
 import { isRecord } from './payload.ts';
 import { proseOf } from './prose.ts';
 
@@ -17,6 +18,7 @@ export type Word = { pattern: RegExp; replacement: string };
 export type Found = { word: string; replacement: string };
 
 export type StopPayload = {
+  session_id?: string;
   last_assistant_message?: string;
   stop_hook_active?: boolean;
 };
@@ -61,7 +63,6 @@ export function stopDecision(
   payload: StopPayload,
   words: Word[],
 ): { decision: 'block'; reason: string } | null {
-  if (payload.stop_hook_active) return null;
   const found = findWords(payload.last_assistant_message ?? '', words);
   if (found.length === 0) return null;
   const list = found
@@ -76,8 +77,10 @@ export function stopDecision(
 function parsePayload(raw: string): StopPayload {
   const value: unknown = raw.trim() ? JSON.parse(raw) : {};
   if (!isRecord(value)) return {};
+  const session = value['session_id'];
   const message = value['last_assistant_message'];
   return {
+    session_id: typeof session === 'string' ? session : undefined,
     last_assistant_message: typeof message === 'string' ? message : undefined,
     stop_hook_active: value['stop_hook_active'] === true,
   };
@@ -86,7 +89,10 @@ function parsePayload(raw: string): StopPayload {
 async function main(): Promise<void> {
   if (process.env['ENABLE_AVOID_WORDS'] === '0') return;
   const payload = parsePayload(await text(process.stdin));
-  const output = stopDecision(payload, await loadWords());
+  const words = await loadWords();
+  const output = oncePerTurn('avoid-words', payload, () =>
+    stopDecision(payload, words),
+  );
   if (output) process.stdout.write(JSON.stringify(output));
 }
 
