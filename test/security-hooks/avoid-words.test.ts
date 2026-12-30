@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
-import { findWords, loadWords, stopDecision } from '../avoid-words.ts';
+import {
+  findWords,
+  loadWords,
+  stopDecision,
+} from '../../dot_claude/security-hooks/avoid-words.ts';
 
 const words = await loadWords();
 

@@ -8,7 +8,7 @@ import {
   postToolBatchDecision,
   preToolUseDecision,
   stopDecision,
-} from '../keep-japanese.ts';
+} from '../../dot_claude/security-hooks/keep-japanese.ts';
 
 const ENGLISH =
   'The tests are running in the background. I will report the results once they finish.';

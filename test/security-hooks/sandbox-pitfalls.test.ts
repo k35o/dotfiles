@@ -5,7 +5,7 @@ import {
   findPitfall,
   loadExcludedCommands,
   scanCommands,
-} from '../sandbox-pitfalls.ts';
+} from '../../dot_claude/security-hooks/sandbox-pitfalls.ts';
 
 const excluded = await loadExcludedCommands();
 

@@ -9,7 +9,7 @@ import {
   extractComments,
   proposedContent,
   syntaxOf,
-} from '../pre-edit-comments.ts';
+} from '../../dot_claude/security-hooks/pre-edit-comments.ts';
 
 const SLASH = { line: '//', block: true };
 const HASH = { line: '#', block: false };

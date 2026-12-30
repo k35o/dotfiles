@@ -6,3 +6,4 @@ tsconfig*.json @k35o
 vite.config.ts @k35o
 /dot_claude/settings.json @k35o
 /dot_claude/security-hooks/ @k35o
+/test/security-hooks/ @k35o

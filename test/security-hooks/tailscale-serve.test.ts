@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { findDisallowedServe } from '../tailscale-serve.ts';
+import { findDisallowedServe } from '../../dot_claude/security-hooks/tailscale-serve.ts';
 
 describe('findDisallowedServe', () => {
   test.each([

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { findLoosening } from '../project-sandbox.ts';
+import { findLoosening } from '../../dot_claude/security-hooks/project-sandbox.ts';
 
 const FILE = '.claude/settings.json';
 

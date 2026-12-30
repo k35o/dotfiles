@@ -143,7 +143,7 @@ Homebrew は使わない。mise で入れられないものは配布元から直
 ```sh
 pnpm install
 pnpm check        # lint + format (vite-plus)
-cd dot_claude/security-hooks && bun test
+bun test ./test/security-hooks
 ```
 
 CI（PR と main への push）: `pnpm check` / security-hooks の `bun test` / shellcheck / zizmor / `chezmoi apply --dry-run`。
