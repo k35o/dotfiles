@@ -16,11 +16,13 @@ export type Syntax =
   | 'substitution'
   | 'process-substitution'
   | 'redirect'
-  | 'subshell';
+  | 'subshell'
+  | 'control-flow';
 
 export type Segment = {
   text: string;
   command: string;
+  nested: Segment[];
   syntax: Syntax[];
 };
 
@@ -70,36 +72,64 @@ function skipHeredocBodies(
   return position;
 }
 
-function toSegment(raw: string, syntax: Set<Syntax>): Segment | null {
+const CONTROL_KEYWORDS = /^(?:(?:if|elif|while|until|then|else|do|!)\s+)+/u;
+
+function toSegment(
+  raw: string,
+  syntax: Set<Syntax>,
+  nested: Segment[],
+): Segment | null {
   const trimmed = raw.trim();
   if (trimmed === '') return null;
-  const command = trimmed.replace(/^[({]\s*/u, '').replace(/\s*[)}]$/u, '');
-  if (command !== trimmed) syntax.add('subshell');
-  return { text: trimmed, command, syntax: [...syntax] };
+  const ungrouped = trimmed.replace(/^[({]\s*/u, '').replace(/\s*[)}]$/u, '');
+  if (ungrouped !== trimmed) syntax.add('subshell');
+  const command = ungrouped.replace(CONTROL_KEYWORDS, '');
+  if (command !== ungrouped) syntax.add('control-flow');
+  return { text: trimmed, command, nested, syntax: [...syntax] };
 }
 
-export function scanCommands(command: string): Segment[] {
+// 置換の中身は、括弧の対応だけを数えると、引用符やヒアドキュメントの中の ) で終わりを取り違える。
+// 外側と同じ走査を開き括弧の次から始めて、対応する ) で止める
+function scan(
+  command: string,
+  start: number,
+  insideSubstitution: boolean,
+): { segments: Segment[]; end: number } {
   const segments: Segment[] = [];
   let current = '';
+  let nested: Segment[] = [];
   let syntax = new Set<Syntax>();
   let quote: '"' | "'" | '`' | null = null;
   let depth = 0;
   let heredocs: string[] = [];
 
   const flush = (): void => {
-    const segment = toSegment(current, syntax);
+    const segment = toSegment(current, syntax, nested);
     if (segment) segments.push(segment);
     current = '';
+    nested = [];
     syntax = new Set();
   };
 
-  for (let i = 0; i < command.length; i += 1) {
+  const takeSubstitution = (open: number): number => {
+    const inner = scan(command, open + 2, true);
+    nested.push(...inner.segments);
+    current += command.slice(open, inner.end + 1);
+    return inner.end;
+  };
+
+  for (let i = start; i < command.length; i += 1) {
     const char = command[i] ?? '';
     const next = command[i + 1] ?? '';
 
     if (quote === "'") {
       current += char;
       if (char === "'") quote = null;
+      continue;
+    }
+    if (quote === '"' && char === '$' && next === '(') {
+      syntax.add('substitution');
+      i = takeSubstitution(i);
       continue;
     }
     if (quote === '"' || quote === '`') {
@@ -109,7 +139,7 @@ export function scanCommands(command: string): Segment[] {
         i += 1;
       } else if (char === quote) {
         quote = null;
-      } else if (char === '$' && next === '(') {
+      } else if (char === '`') {
         syntax.add('substitution');
       }
       continue;
@@ -128,20 +158,32 @@ export function scanCommands(command: string): Segment[] {
     }
     if (next === '(' && (char === '$' || char === '<' || char === '>')) {
       syntax.add(char === '$' ? 'substitution' : 'process-substitution');
-      depth += 1;
-      current += char + next;
-      i += 1;
+      i = takeSubstitution(i);
       continue;
     }
-    if (depth > 0) {
-      if (char === '(') depth += 1;
-      if (char === ')') depth -= 1;
-      current += char;
+    if (insideSubstitution && char === '(') depth += 1;
+    if (insideSubstitution && char === ')') {
+      if (depth === 0) {
+        flush();
+        return { segments, end: i };
+      }
+      depth -= 1;
+    }
+    // 逃がした空白のあとの # は、語の途中にある
+    if (char === '#' && /(?:^|[^\\]\s|\\\n)$/u.test(current)) {
+      const newline = command.indexOf('\n', i);
+      i = (newline === -1 ? command.length : newline) - 1;
       continue;
     }
 
     if (char === '>' && command.slice(i - 1, i + 3) === '2>&1') {
       current += '>&1';
+      i += 2;
+      continue;
+    }
+    if (command.startsWith('<<<', i)) {
+      syntax.add('redirect');
+      current += '<<<';
       i += 2;
       continue;
     }
@@ -176,7 +218,11 @@ export function scanCommands(command: string): Segment[] {
     current += char;
   }
   flush();
-  return segments;
+  return { segments, end: command.length };
+}
+
+export function scanCommands(command: string): Segment[] {
+  return scan(command, 0, false).segments;
 }
 
 function matchesPattern(command: string, pattern: string): boolean {
@@ -193,6 +239,16 @@ function isDiffWithoutFiles({ command, syntax }: Segment): boolean {
   );
 }
 
+const SUBSTITUTIONS: Syntax[] = ['substitution', 'process-substitution'];
+
+function shown({ text, command, syntax }: Segment): string {
+  return syntax.includes('control-flow') ? command : text;
+}
+
+function nestedIn({ nested }: Segment): Segment[] {
+  return nested.flatMap((segment) => [segment, ...nestedIn(segment)]);
+}
+
 export function findPitfall(
   command: string,
   excludedCommands: string[],
@@ -202,19 +258,37 @@ export function findPitfall(
   const diff = segments.find(isDiffWithoutFiles);
   if (diff) return { kind: 'diff-without-files', diff: diff.text };
 
-  const matched = segments.filter((segment) =>
+  const isExcluded = (segment: Segment): boolean =>
     excludedCommands.some((pattern) =>
       matchesPattern(segment.command, pattern),
-    ),
-  );
+    );
+  const othersThan = (picked: Segment[]): string[] =>
+    segments
+      .filter((segment) => !picked.includes(segment))
+      .map((segment) => segment.text);
+
+  const matched = segments.filter(isExcluded);
   const [first] = matched;
-  if (!first) return null;
-  const others = segments
-    .filter((segment) => !matched.includes(segment))
-    .map((segment) => segment.text);
-  const syntax = [...new Set(matched.flatMap((segment) => segment.syntax))];
-  if (others.length === 0 && syntax.length === 0) return null;
-  return { kind: 'stays-inside', excluded: first.text, others, syntax };
+  if (first) {
+    const others = othersThan(matched);
+    const syntax = [...new Set(matched.flatMap((segment) => segment.syntax))];
+    if (others.length === 0 && syntax.length === 0) return null;
+    return { kind: 'stays-inside', excluded: shown(first), others, syntax };
+  }
+
+  const holders = segments.filter((segment) =>
+    nestedIn(segment).some(isExcluded),
+  );
+  const inside = holders.flatMap(nestedIn).find(isExcluded);
+  if (!inside) return null;
+  return {
+    kind: 'stays-inside',
+    excluded: shown(inside),
+    others: othersThan(holders),
+    syntax: SUBSTITUTIONS.filter((syntax) =>
+      holders.some((segment) => segment.syntax.includes(syntax)),
+    ),
+  };
 }
 
 const SYNTAX_LABEL = {
@@ -222,6 +296,7 @@ const SYNTAX_LABEL = {
   'process-substitution': 'プロセス置換（<(…)）',
   redirect: '2>&1 以外のリダイレクトやヒアドキュメント',
   subshell: 'サブシェルやグループ（( … ) や { … }）',
+  'control-flow': 'if・for・while などの制御構文',
 } satisfies Record<Syntax, string>;
 
 export function denyReason(pitfall: Pitfall): string {

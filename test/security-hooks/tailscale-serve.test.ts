@@ -35,4 +35,10 @@ describe('findDisallowedServe', () => {
       'tailscale serve /',
     );
   });
+
+  test('a disallowed serve after a here-string is found', () => {
+    expect(findDisallowedServe('cat <<< x\ntailscale serve /etc')).toBe(
+      'tailscale serve /etc',
+    );
+  });
 });
