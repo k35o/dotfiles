@@ -97,11 +97,7 @@
       "Read(~/.aws/**)",
       "Read(~/.ssh/**)"
     ],
-    "allow": [
-      "Bash(tailscale status)",
-      "Bash(tailscale status *)",
-      "Bash(tailscale serve status *)"
-    ],
+    "allow": ["Bash(tailscale status *)", "Bash(tailscale serve status *)"],
     "ask": [
       "Bash(git push *)",
       "Bash(git reset --hard *)",
@@ -119,7 +115,6 @@
       "gh-pr-artifact *",
       "gh-actions-lock *",
       "chezmoi *",
-      "tailscale status",
       "tailscale status *",
       "tailscale serve *"
     ],
