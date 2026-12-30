@@ -71,6 +71,12 @@
       "Bash(git clean *f*)",
       "Bash(git checkout -- *)",
       "Bash(git checkout .)",
+      "Bash(git checkout HEAD *)",
+      "Bash(git checkout * .)",
+      "Bash(git checkout -f *)",
+      "Bash(git checkout * -f)",
+      "Bash(git switch -f *)",
+      "Bash(git switch --discard-changes *)",
       "Bash(git restore *)",
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
@@ -100,9 +106,12 @@
     "allow": ["Bash(tailscale status *)", "Bash(tailscale serve status *)"],
     "ask": [
       "Bash(git push *)",
-      "Bash(git reset --hard *)",
-      "Bash(git commit --no-verify *)",
-      "Bash(git commit -n *)"
+      "Bash(git checkout * -- *)",
+      "Bash(git reset *--hard*)",
+      "Bash(git commit *--no-verify*)",
+      "Bash(git commit -n*)",
+      "Bash(git commit -an*)",
+      "Bash(git commit * -n)"
     ]
   },
   "sandbox": {

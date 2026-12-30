@@ -1,6 +1,10 @@
 import { describe, expect, test } from 'bun:test';
 
-import { findWords, loadWords, stopDecision } from '../avoid-words.ts';
+import {
+  findWords,
+  loadWords,
+  stopDecision,
+} from '../../dot_claude/security-hooks/avoid-words.ts';
 
 const words = await loadWords();
 
@@ -62,18 +66,6 @@ describe('stopDecision', () => {
   test('final answer without listed words passes', () => {
     expect(
       stopDecision({ last_assistant_message: '値は設定から求めます。' }, words),
-    ).toBeNull();
-  });
-
-  test('rewrite after a send-back passes even if a word remains', () => {
-    expect(
-      stopDecision(
-        {
-          last_assistant_message: '値は設定から導出します。',
-          stop_hook_active: true,
-        },
-        words,
-      ),
     ).toBeNull();
   });
 

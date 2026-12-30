@@ -8,7 +8,7 @@ import {
   postToolBatchDecision,
   preToolUseDecision,
   stopDecision,
-} from '../keep-japanese.ts';
+} from '../../dot_claude/security-hooks/keep-japanese.ts';
 
 const ENGLISH =
   'The tests are running in the background. I will report the results once they finish.';
@@ -296,12 +296,6 @@ describe('stopDecision', () => {
 
   test('Japanese final answer passes', () => {
     expect(stopDecision({ last_assistant_message: JAPANESE })).toBeNull();
-  });
-
-  test('rewrite after a send-back passes even if it is English', () => {
-    expect(
-      stopDecision({ last_assistant_message: ENGLISH, stop_hook_active: true }),
-    ).toBeNull();
   });
 
   test('turn without a final answer passes', () => {

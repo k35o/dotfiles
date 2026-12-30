@@ -5,7 +5,7 @@ import {
   findPitfall,
   loadExcludedCommands,
   scanCommands,
-} from '../sandbox-pitfalls.ts';
+} from '../../dot_claude/security-hooks/sandbox-pitfalls.ts';
 
 const excluded = await loadExcludedCommands();
 
@@ -34,7 +34,12 @@ describe('scanCommands', () => {
 
   test('keeps 2>&1 in one command without marking a redirect', () => {
     expect(scanCommands('gh pr view 1 2>&1')).toEqual([
-      { text: 'gh pr view 1 2>&1', command: 'gh pr view 1 2>&1', syntax: [] },
+      {
+        text: 'gh pr view 1 2>&1',
+        command: 'gh pr view 1 2>&1',
+        nested: [],
+        syntax: [],
+      },
     ]);
   });
 
@@ -52,6 +57,29 @@ describe('scanCommands', () => {
         ({ text }) => text,
       ),
     ).toEqual(["git commit -F - <<'EOF'", 'echo done']);
+  });
+
+  test('does not skip the lines after a here-string', () => {
+    expect(scanCommands('cat <<< x\necho a').map(({ text }) => text)).toEqual([
+      'cat <<< x',
+      'echo a',
+    ]);
+  });
+
+  test('drops comments, even with an apostrophe', () => {
+    expect(
+      scanCommands("# don't stop\nls a # it's here\necho b").map(
+        ({ text }) => text,
+      ),
+    ).toEqual(['ls a', 'echo b']);
+  });
+
+  test('a ) or a quote in a heredoc does not end $( )', () => {
+    expect(
+      scanCommands(
+        `git commit -m "$(cat <<'EOF'\ndon't: a) b\nEOF\n)" && echo c`,
+      ).map(({ text }) => text),
+    ).toEqual([`git commit -m "$(cat <<'EOF'\ndon't: a) b\nEOF\n)"`, 'echo c']);
   });
 
   test('treats $( ) in single quotes as text', () => {
@@ -152,6 +180,82 @@ describe('findPitfall', () => {
     expect(
       findPitfall('git diff --no-index <(echo a) <(echo b)', excluded),
     ).toBeNull();
+  });
+
+  test.each([
+    ['assignment', 'PR=$(gh pr view 1)', 'substitution'],
+    ['double quotes', 'echo "$(gh pr view 1)"', 'substitution'],
+    ['nested $( )', 'echo "$(echo "$(gh pr view 1)")"', 'substitution'],
+    ['process substitution', 'cat <(gh pr view 1)', 'process-substitution'],
+  ] as const)('gh inside %s is blocked', (_, command, syntax) => {
+    expect(findPitfall(command, excluded)).toEqual({
+      kind: 'stays-inside',
+      excluded: 'gh pr view 1',
+      others: [],
+      syntax: [syntax],
+    });
+  });
+
+  test('only commands outside the substitution are listed as others', () => {
+    expect(findPitfall('PR=$(gh pr view 1); echo $PR', excluded)).toEqual({
+      kind: 'stays-inside',
+      excluded: 'gh pr view 1',
+      others: ['echo $PR'],
+      syntax: ['substitution'],
+    });
+  });
+
+  test.each([
+    ['for', 'for i in 1 2; do gh pr view 1; done', ['for i in 1 2', 'done']],
+    ['if', 'if gh pr view 1; then ls; fi', ['then ls', 'fi']],
+    [
+      'while',
+      'while read i; do gh pr view 1; done < f',
+      ['while read i', 'done < f'],
+    ],
+    ['!', '! gh pr view 1', []],
+  ])('gh under %s is blocked', (_, command, others) => {
+    expect(findPitfall(command, excluded)).toEqual({
+      kind: 'stays-inside',
+      excluded: 'gh pr view 1',
+      others,
+      syntax: ['control-flow'],
+    });
+  });
+
+  test('backticks in double quotes are blocked', () => {
+    expect(
+      findPitfall('gh pr comment 1 --body "a `b` c"', excluded),
+    ).toMatchObject({ syntax: ['substitution'] });
+  });
+
+  test('gh after an escaped space and # is blocked', () => {
+    expect(findPitfall('echo \\ #; gh pr view 1', excluded)).toMatchObject({
+      excluded: 'gh pr view 1',
+      others: ['echo \\ #'],
+    });
+  });
+
+  test('gh after a here-string is blocked', () => {
+    expect(findPitfall('cat <<< x\ngh pr view 1', excluded)).toMatchObject({
+      excluded: 'gh pr view 1',
+      others: ['cat <<< x'],
+    });
+  });
+
+  test.each([
+    ['a comment above gh', '# PR を見る\ngh pr view 1'],
+    ['a comment with an apostrophe above gh', "# don't edit\ngh pr view 1"],
+    [
+      'gh in a heredoc commit message',
+      `git commit -m "$(cat <<'EOF'\nfix: a\n\ngh pr view 1\nEOF\n)"`,
+    ],
+    ['# inside quotes', 'gh pr create --title "a #b" --body-file x'],
+    ['arithmetic', 'echo $((1+2)) && ls'],
+    ['the length of an array', `echo \${#arr[@]}; ls`],
+    ['escaped backticks', 'gh pr comment 1 --body "a \\`b\\` c"'],
+  ])('%s passes', (_, command) => {
+    expect(findPitfall(command, excluded)).toBeNull();
   });
 });
 

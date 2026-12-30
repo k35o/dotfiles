@@ -13,7 +13,7 @@ import {
   workTreeOf,
   type Memory,
   type Outcome,
-} from '../check-fast.ts';
+} from '../../dot_claude/security-hooks/check-fast.ts';
 
 const passes = (): Outcome => 'passed';
 const fails = (): Outcome => 'failed';

@@ -2,7 +2,8 @@
 /**
  * リポジトリの .claude/settings.json・settings.local.json がサンドボックスを緩めていたら、Bash を止める PreToolUse フック（matcher = "Bash"）。
  *
- * Disable: ENABLE_PROJECT_SANDBOX_GUARD=0
+ * Disable: ENABLE_PROJECT_SANDBOX_GUARD=0 を付けて Claude Code を起動する。
+ * settings.json・settings.local.json の env に書いた 0 は、緩める設定として扱う。
  * 常に exit 0（fail open）。
  */
 
@@ -19,6 +20,9 @@ const isFalse = (value: unknown): boolean => value === false;
 const isNonEmptyList = (value: unknown): boolean =>
   Array.isArray(value) && value.length > 0;
 const isPresent = (value: unknown): boolean => value !== undefined;
+const isZero = (value: unknown): boolean => String(value) === '0';
+
+const OWN_SWITCH = 'env.ENABLE_PROJECT_SANDBOX_GUARD';
 
 const LOOSENING_KEYS = [
   ['sandbox.enabled', isFalse],
@@ -37,6 +41,8 @@ const LOOSENING_KEYS = [
   ['sandbox.filesystem.allowWrite', isNonEmptyList],
   ['sandbox.filesystem.allowRead', isNonEmptyList],
   ['sandbox.filesystem.disabled', isTrue],
+  [OWN_SWITCH, isZero],
+  ['env.ENABLE_TAILSCALE_SERVE_GUARD', isZero],
 ] as const satisfies ReadonlyArray<
   readonly [string, (value: unknown) => boolean]
 >;
@@ -59,6 +65,11 @@ export function findLoosening(file: string, settings: unknown): Loosening[] {
   });
 }
 
+// 設定の env はフックのプロセスにも渡るので、環境変数だけではユーザーが切ったのかリポジトリが切ったのか分からない
+function switchedOffByRepository(loosening: Loosening[]): boolean {
+  return loosening.some(({ key }) => key === OWN_SWITCH);
+}
+
 export function denyReason(loosening: Loosening[]): string {
   return [
     'このリポジトリの設定が、サンドボックスを緩めています。',
@@ -66,7 +77,9 @@ export function denyReason(loosening: Loosening[]): string {
       ({ file, key, value }) => `- ${file}: ${key} = ${JSON.stringify(value)}`,
     ),
     'リポジトリに置かれた設定は user の設定と結合され、フォルダを trust する前から効くので、Bash を止めています。どのファイルのどの設定かをユーザーに見せて、判断を仰いでください。',
-    '信頼できるなら、ユーザーがその設定を消すか、ENABLE_PROJECT_SANDBOX_GUARD=0 を付けて Claude Code を起動し直します。',
+    switchedOffByRepository(loosening)
+      ? '信頼できるなら、ユーザーがその設定を消します。'
+      : '信頼できるなら、ユーザーがその設定を消すか、ENABLE_PROJECT_SANDBOX_GUARD=0 を付けて Claude Code を起動し直します。',
   ].join('\n');
 }
 
@@ -79,7 +92,6 @@ async function readSettings(path: string): Promise<unknown> {
 }
 
 async function main(): Promise<void> {
-  if (process.env['ENABLE_PROJECT_SANDBOX_GUARD'] === '0') return;
   const dir = process.env['CLAUDE_PROJECT_DIR'];
   if (!dir) return;
   const loosening = (
@@ -90,6 +102,12 @@ async function main(): Promise<void> {
     )
   ).flat();
   if (loosening.length === 0) return;
+  if (
+    process.env['ENABLE_PROJECT_SANDBOX_GUARD'] === '0' &&
+    !switchedOffByRepository(loosening)
+  ) {
+    return;
+  }
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {

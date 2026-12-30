@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { findDisallowedServe } from '../tailscale-serve.ts';
+import { findDisallowedServe } from '../../dot_claude/security-hooks/tailscale-serve.ts';
 
 describe('findDisallowedServe', () => {
   test.each([
@@ -33,6 +33,12 @@ describe('findDisallowedServe', () => {
   test('a disallowed serve after another command is found', () => {
     expect(findDisallowedServe('tailscale status; tailscale serve /')).toBe(
       'tailscale serve /',
+    );
+  });
+
+  test('a disallowed serve after a here-string is found', () => {
+    expect(findDisallowedServe('cat <<< x\ntailscale serve /etc')).toBe(
+      'tailscale serve /etc',
     );
   });
 });

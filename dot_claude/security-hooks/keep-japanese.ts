@@ -7,6 +7,7 @@
 import { readFile } from 'node:fs/promises';
 import process from 'node:process';
 
+import { oncePerTurn } from './once.ts';
 import { isRecord, readPayload } from './payload.ts';
 import { proseOf } from './prose.ts';
 
@@ -29,6 +30,7 @@ export type PreToolUsePayload = {
 };
 
 export type StopPayload = {
+  session_id?: string;
   last_assistant_message?: string;
   stop_hook_active?: boolean;
 };
@@ -207,7 +209,6 @@ export function preToolUseDecision(payload: PreToolUsePayload): {
 export function stopDecision(
   payload: StopPayload,
 ): { decision: 'block'; reason: string } | null {
-  if (payload.stop_hook_active) return null;
   if (!isEnglishProse(payload.last_assistant_message ?? '')) return null;
   return { decision: 'block', reason: REWRITE };
 }
@@ -220,8 +221,10 @@ function decide(
       return postToolBatchDecision(payload as PostToolBatchPayload);
     case 'PreToolUse':
       return preToolUseDecision(payload as PreToolUsePayload);
-    case 'Stop':
-      return stopDecision(payload as StopPayload);
+    case 'Stop': {
+      const stop = payload as StopPayload;
+      return oncePerTurn('keep-japanese', stop, () => stopDecision(stop));
+    }
     default:
       return null;
   }

@@ -112,10 +112,10 @@ Claude Code のサンドボックスからの接続先のうち、どのマシ�
 
 Claude Code のサンドボックスは user の設定で全体に効かせているが、リポジトリは自分の `.claude/settings.json` でそれを緩められる。他人のリポジトリでは、次の2つで守る。
 
-- リポジトリごとの `.claude/settings.local.json`（git には入らない）に次を置き、リポジトリの設定でサンドボックスを無効にされないようにする
+- リポジトリごとの `.claude/settings.local.json`（git には入らない）に次を置き、リポジトリの設定でサンドボックスとフックを無効にされないようにする。リポジトリが `disableAllHooks` を置くと、security-hooks も guard プラグインも動かなくなる
 
   ```json
-  { "sandbox": { "enabled": true } }
+  { "disableAllHooks": false, "sandbox": { "enabled": true } }
   ```
 
 - リポジトリの設定にサンドボックスを緩める指定（`excludedCommands` や `allowedDomains` など）があれば、security-hooks の `project-sandbox.ts` が Bash を止める
@@ -142,8 +142,8 @@ Homebrew は使わない。mise で入れられないものは配布元から直
 
 ```sh
 pnpm install
-pnpm check        # lint + format (vite-plus)
-cd dot_claude/security-hooks && bun test
+pnpm check        # lint + format (vite-plus) + 型検査 (tsc)
+bun test ./test/security-hooks
 ```
 
 CI（PR と main への push）: `pnpm check` / security-hooks の `bun test` / shellcheck / zizmor / `chezmoi apply --dry-run`。

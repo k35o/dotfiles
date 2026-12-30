@@ -30,7 +30,7 @@ jobs:
       - name: Install dependencies
         run: pnpm ci
 
-      - name: Run lint and format check
+      - name: Run lint, format and type check
         run: pnpm check
 
   security-hooks:
@@ -49,8 +49,7 @@ jobs:
           cache: true
 
       - name: Run security-hooks tests
-        working-directory: dot_claude/security-hooks
-        run: bun test
+        run: bun test ./test/security-hooks
 
   shellcheck:
     name: shellcheck
