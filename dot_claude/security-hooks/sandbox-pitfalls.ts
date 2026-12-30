@@ -99,7 +99,7 @@ function scan(
   let current = '';
   let nested: Segment[] = [];
   let syntax = new Set<Syntax>();
-  let quote: '"' | "'" | '`' | null = null;
+  let quote: '"' | "'" | null = null;
   let depth = 0;
   let heredocs: string[] = [];
 
@@ -118,6 +118,16 @@ function scan(
     return inner.end;
   };
 
+  // バッククォートは入れ子を \` と書くので、閉じる ` までを切り出し、1段ぶんのエスケープを外してから走査する
+  const takeBackticks = (open: number): number => {
+    const body =
+      /^(?:\\[\s\S]|[^\\`])*/u.exec(command.slice(open + 1))?.[0] ?? '';
+    const end = open + 1 + body.length;
+    nested.push(...scanCommands(body.replaceAll(/\\([\\`$])/gu, '$1')));
+    current += command.slice(open, end + 1);
+    return end;
+  };
+
   for (let i = start; i < command.length; i += 1) {
     const char = command[i] ?? '';
     const next = command[i + 1] ?? '';
@@ -132,15 +142,18 @@ function scan(
       i = takeSubstitution(i);
       continue;
     }
-    if (quote === '"' || quote === '`') {
+    if (char === '`') {
+      syntax.add('substitution');
+      i = takeBackticks(i);
+      continue;
+    }
+    if (quote === '"') {
       current += char;
       if (char === '\\') {
         current += next;
         i += 1;
       } else if (char === quote) {
         quote = null;
-      } else if (char === '`') {
-        syntax.add('substitution');
       }
       continue;
     }
@@ -150,8 +163,7 @@ function scan(
       i += 1;
       continue;
     }
-    if (char === "'" || char === '"' || char === '`') {
-      if (char === '`') syntax.add('substitution');
+    if (char === "'" || char === '"') {
       quote = char;
       current += char;
       continue;
