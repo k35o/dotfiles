@@ -105,7 +105,7 @@ check_stray() {
     name="${entry##*/}"
     [[ " $LOCAL_BIN_ALLOWED " == *" $name "* ]] || printf '管理外のインストール\t%s\n' "$entry"
   done
-  # cask のアプリが置くリンク（Docker Desktop の docker など）と、Tailscale.app の CLI だけを許す
+  # Mac アプリが置くリンクと、Tailscale.app の CLI だけを許す
   for entry in /usr/local/bin/*; do
     [[ -e "$entry" || -L "$entry" ]] || continue
     target="$(readlink "$entry")"

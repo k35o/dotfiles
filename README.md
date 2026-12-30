@@ -4,18 +4,18 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
 
 ## 構成
 
-| ディレクトリ / ファイル                                          | 展開先              | 内容                                                                                                                                  |
-| ---------------------------------------------------------------- | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
-| `dot_claude/`                                                    | `~/.claude/`        | Claude Code 設定。`settings.json`、`CLAUDE.md`、セキュリティガイダンス、スキル集、security-hooks（TypeScript 製の PreToolUse フック） |
-| `dot_zshrc` `dot_zshenv` `dot_gitconfig` `dot_npmrc.tmpl`        | `~/`                | シェル・git・npm の設定                                                                                                               |
-| `empty_dot_zprofile` `empty_dot_bashrc` `empty_dot_bash_profile` | `~/`                | 空のまま管理する。インストーラが PATH などを書き足すと `chezmoi status` に差分として出る                                              |
-| `private_dot_ssh/`                                               | `~/.ssh/`           | `config`（github.com で Secure Enclave の鍵を使う）                                                                                   |
-| `dot_config/`                                                    | `~/.config/`        | mise / fnox / zsh / git / pnpm                                                                                                        |
-| `dot_docker/`                                                    | `~/.docker/`        | compose と buildx のプラグイン（mise の shims へのリンク）と、`config.json` のうち認証情報の保存先だけ                                |
-| `dot_local/bin/`                                                 | `~/.local/bin/`     | `dotfiles-check.sh`（更新の件数と、宣言外のインストールの検出）                                                                       |
-| `dot_local/libexec/`                                             | `~/.local/libexec/` | `gh-auth-token`（pnpm の `tokenHelper` が呼ぶ）                                                                                       |
-| `private_Library/`                                               | `~/Library/`        | pnpm の設定（`config.yaml` への symlink と空の `auth.ini`）、LaunchAgent                                                              |
-| `run_once_*.sh` `run_after_*.sh` `run_onchange_*.sh`             | —                   | `chezmoi apply` 時に実行されるスクリプト                                                                                              |
+| ディレクトリ / ファイル                                          | 展開先              | 内容                                                                                                                               |
+| ---------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `dot_claude/`                                                    | `~/.claude/`        | Claude Code 設定。`settings.json`、`CLAUDE.md`、スキル集、security-hooks（TypeScript 製のフック。PreToolUse・PostToolBatch・Stop） |
+| `dot_zshrc` `dot_zshenv` `dot_gitconfig` `dot_npmrc.tmpl`        | `~/`                | シェル・git・npm の設定                                                                                                            |
+| `empty_dot_zprofile` `empty_dot_bashrc` `empty_dot_bash_profile` | `~/`                | 空のまま管理する。インストーラが PATH などを書き足すと `chezmoi status` に差分として出る                                           |
+| `private_dot_ssh/`                                               | `~/.ssh/`           | `config`（github.com で Secure Enclave の鍵を使う）                                                                                |
+| `dot_config/`                                                    | `~/.config/`        | mise / fnox / zsh / git / pnpm                                                                                                     |
+| `dot_docker/`                                                    | `~/.docker/`        | compose と buildx のプラグイン（mise の shims へのリンク）と、`config.json` のうち認証情報の保存先だけ                             |
+| `dot_local/bin/`                                                 | `~/.local/bin/`     | `dotfiles-check.sh`（更新の件数と、宣言外のインストールの検出）                                                                    |
+| `dot_local/libexec/`                                             | `~/.local/libexec/` | `gh-auth-token`（pnpm の `tokenHelper` が呼ぶ）                                                                                    |
+| `private_Library/`                                               | `~/Library/`        | pnpm の設定（`config.yaml` への symlink と空の `auth.ini`）、LaunchAgent                                                           |
+| `run_once_*.sh` `run_after_*.sh` `run_onchange_*.sh`             | —                   | `chezmoi apply` 時に実行されるスクリプト                                                                                           |
 
 `.chezmoiignore` に載っているファイル（この README、`package.json` などリポジトリ運用専用のファイル）はホームに展開されない。
 
@@ -35,7 +35,7 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
    sh /tmp/mise-install.sh
    ```
 
-3. コミット署名用（`git-signing`）と GitHub への push・取得用（`ssh-auth`）の鍵を Secure Enclave に作り、GitHub に登録する。このリポジトリは private なので、clone より先に済ませる。鍵はチップの外に出せず、使うたびの認証はしない。`ssh-keygen -K` は Secure Enclave の鍵の参照ファイルをまとめて書き出すので、それぞれのディレクトリには自分の名前のものだけを残す。gh はまだ入っていないので、mise で一時的に動かしてログインする:
+3. コミット署名用（`git-signing`）と GitHub への push・取得用（`ssh-auth`）の鍵を Secure Enclave に作り、GitHub に登録する。手順4で SSH で clone するので、先に済ませる。鍵はチップの外に出せず、使うたびの認証はしない。`ssh-keygen -K` は Secure Enclave の鍵の参照ファイルをまとめて書き出すので、それぞれのディレクトリには自分の名前のものだけを残す。gh はまだ入っていないので、mise で一時的に動かしてログインする:
 
    ```sh
    sc_auth create-ctk-identity -l git-signing -k p-256-ne -t none
@@ -70,7 +70,7 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
 
    fnox が初めて読むときにキーチェーンの確認が出る。`age-key` は「常に許可」、`age-key-bot` は「許可」を選ぶ。`age-key-bot` で「常に許可」を選ぶと、tier2 を分けた意味がなくなる。mise で fnox を更新するとパスが変わるので、`age-key` の確認がもう一度出る。
 
-   鍵をファイル（`age.txt`）として置かない。万一生成されても `.chezmoiignore` が commit を防ぐ。
+   鍵をファイル（`age.txt`）として置かない。万一生成されても、`.gitignore` が commit を、`.chezmoiignore` が `chezmoi add` と展開を防ぐ。
 
 ## シークレット管理（fnox）
 
@@ -110,7 +110,7 @@ Claude Code のサンドボックスからの接続先のうち、どのマシ�
 
 ## 他人のリポジトリ
 
-Claude Code のサンドボックスは user の設定で全体に効かせているが、リポジトリは自分の `.claude/settings.json` でそれを緩められる。`~/oss` の下の他人のリポジトリでは、次の2つで守る。
+Claude Code のサンドボックスは user の設定で全体に効かせているが、リポジトリは自分の `.claude/settings.json` でそれを緩められる。他人のリポジトリでは、次の2つで守る。
 
 - リポジトリごとの `.claude/settings.local.json`（git には入らない）に次を置き、リポジトリの設定でサンドボックスを無効にされないようにする
 
@@ -146,7 +146,7 @@ pnpm check        # lint + format (vite-plus)
 cd dot_claude/security-hooks && bun test
 ```
 
-CI（PR 時）: `pnpm check` / security-hooks の `bun test` / shellcheck / zizmor / `chezmoi apply --dry-run`。
+CI（PR と main への push）: `pnpm check` / security-hooks の `bun test` / shellcheck / zizmor / `chezmoi apply --dry-run`。
 
 ## License
 
