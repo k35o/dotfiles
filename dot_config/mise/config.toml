@@ -54,7 +54,7 @@ zizmor = "1.33.1"
 
 # コンテナ（colima が lima の VM で docker エンジンを動かす）
 colima = "0.10.3"
-lima = "2.3.1"
+lima = "2.3.2"
 docker-cli = "29.10.2"
 docker-compose = "5.8.1"
 # docker はプラグインと認証情報ヘルパーを docker-* の名前で探すため、配布物の名前から付け替える
