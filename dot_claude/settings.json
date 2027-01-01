@@ -37,7 +37,6 @@
     "theme@k8o": true,
     "guard@k8o": true,
     "practices@k8o": true,
-    "cloudflare@claude-plugins-official": true,
     "skill-creator@claude-plugins-official": true,
     "ui-compare@ui-compare": true
   },
