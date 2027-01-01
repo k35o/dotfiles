@@ -12,7 +12,7 @@ mise.toml
 node_modules
 test
 
-# fnox の age 秘密鍵は macOS キーチェーン（service "fnox" / account "age-key"）で管理する。
+# fnox の age 秘密鍵は macOS キーチェーン（service "fnox" / account "age-key-pq"）で管理する。
 # 万一 age.txt が生成されても `chezmoi add` で取り込んだり展開したりしないよう、防御的に ignore を残す。
 # commit は .gitignore が防ぐ。
 .config/fnox/age.txt

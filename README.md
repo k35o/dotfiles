@@ -64,11 +64,11 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
 5. fnox の age 秘密鍵を macOS キーチェーンに登録する（シークレット復号に必須）。`-T ""` を付けて、どのアプリにも確認なしの読み取りを許さない:
 
    ```sh
-   security add-generic-password -s fnox -a age-key -T "" -w '<tier1 の AGE-SECRET-KEY>'
-   security add-generic-password -s fnox -a age-key-bot -T "" -w '<tier2 の AGE-SECRET-KEY>'
+   security add-generic-password -s fnox -a age-key-pq -T "" -w '<tier1 の AGE-SECRET-KEY-PQ>'
+   security add-generic-password -s fnox -a age-key-bot-pq -T "" -w '<tier2 の AGE-SECRET-KEY-PQ>'
    ```
 
-   fnox が初めて読むときにキーチェーンの確認が出る。`age-key` は「常に許可」、`age-key-bot` は「許可」を選ぶ。`age-key-bot` で「常に許可」を選ぶと、tier2 を分けた意味がなくなる。mise で fnox を更新するとパスが変わるので、`age-key` の確認がもう一度出る。
+   fnox が初めて読むときにキーチェーンの確認が出る。`age-key-pq` は「常に許可」、`age-key-bot-pq` は「許可」を選ぶ。`age-key-bot-pq` で「常に許可」を選ぶと、tier2 を分けた意味がなくなる。mise で fnox を更新するとパスが変わるので、`age-key-pq` の確認がもう一度出る。
 
    鍵をファイル（`age.txt`）として置かない。万一生成されても、`.gitignore` が commit を、`.chezmoiignore` が `chezmoi add` と展開を防ぐ。
 
@@ -76,10 +76,10 @@ k8o の macOS 環境設定。[chezmoi](https://www.chezmoi.io/) で管理する�
 
 秘密は [fnox](https://github.com/jdx/fnox) で管理し、シェルには常駐させない。CLI のログイン状態（トークンを平文で持つファイル）も残さない。
 
-|       | profile                                                   | 復号に使う鍵                                  | 使い方                                                                                                                  |
-| ----- | --------------------------------------------------------- | --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| tier1 | サービスごと（`cloudflare` `vercel` `turso` `anthropic`） | `age-key`（fnox だけが確認なしで読める）      | `cf` `vercel` `turso` の zsh 関数が実行時にそのサービスの分を渡す。`anthropic` は `fnox exec -P anthropic -- <command>` |
-| tier2 | `bot`（GitHub App 秘密鍵）                                | `age-key-bot`（読むたびにキーチェーンの確認） | `fnox exec -P bot -- <command>`                                                                                         |
+|       | profile                                                   | 復号に使う鍵                                     | 使い方                                                                                                                  |
+| ----- | --------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| tier1 | サービスごと（`cloudflare` `vercel` `turso` `anthropic`） | `age-key-pq`（fnox だけが確認なしで読める）      | `cf` `vercel` `turso` の zsh 関数が実行時にそのサービスの分を渡す。`anthropic` は `fnox exec -P anthropic -- <command>` |
+| tier2 | `bot`（GitHub App 秘密鍵）                                | `age-key-bot-pq`（読むたびにキーチェーンの確認） | `fnox exec -P bot -- <command>`                                                                                         |
 
 - 秘密の追加は、このリポジトリの設定に直接書き込んで PR で入れる: `fnox -c dot_config/fnox/config.toml set -P <profile> <NAME> --provider age`（tier2 は `--provider age-bot`）
 - プロジェクトのスクリプト経由で CLI を動かすときは zsh 関数を通らないので、`fnox exec -P cloudflare -- pnpm run deploy` のように包む
