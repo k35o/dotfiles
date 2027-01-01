@@ -72,6 +72,12 @@ description: 日本語の文章を書く、書き直すときに使う。ブロ�
 bash ${CLAUDE_SKILL_DIR}/../writing-review/scripts/check.sh <file>
 ```
 
+既存の文章を書き直したときは、直す前のファイルを残しておき、数値、日時、「必ず」「以上」「だけ」のような条件が変わっていないかを確かめる。差が出た語は前後の文を見比べ、意図しない変化を戻す。
+
+```bash
+bash ${CLAUDE_SKILL_DIR}/../writing-review/scripts/facts.sh <before> <after>
+```
+
 公開前の通しレビューが要るときは`writing-review`を使う。
 
 ## 指摘を受けたら
