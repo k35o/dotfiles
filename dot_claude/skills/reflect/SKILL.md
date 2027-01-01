@@ -37,7 +37,7 @@ CLAUDE.md の既存の文が、フックで強制済みだったり振る舞い�
 
 ## 編集先
 
-正本を編集する。展開先の `~/.claude/` や `~/.claude/plugins/cache/` を直接直すと、次の `chezmoi apply` やプラグインの更新で消える。
+元のファイルを編集する。展開先の `~/.claude/` や `~/.claude/plugins/cache/` を直接直すと、次の `chezmoi apply` やプラグインの更新で消える。
 
 - どこでも効く文章・スキル・フック: dotfiles の `dot_claude/`（`CLAUDE.md`、`skills/`、`security-hooks/`、`settings.json`）
 - 安全のためのフックや、レビューに使う知識: `k35o/claude-plugins` の `guard`・`practices`
