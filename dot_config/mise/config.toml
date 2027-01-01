@@ -26,7 +26,7 @@ paranoid = ["provenance"]
 # ランタイム
 [tools]
 node = "26.15.1"
-pnpm = "12.30.1"
+pnpm = "12.31.0"
 bun = "1.5.0"
 chezmoi = "2.75.0"
 
