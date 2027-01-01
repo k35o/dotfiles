@@ -1,2 +1,5 @@
 # git の SSH 署名で ssh-keygen が Secure Enclave の鍵を使えるよう、すべての zsh に渡す
 export SSH_SK_PROVIDER=/usr/lib/ssh-keychain.dylib
+
+# mise の入れ方だと実行ファイルとガイドが別のディレクトリに分かれ、agent-browser skills がガイドを見つけられない
+export AGENT_BROWSER_SKILLS_DIR="$HOME/.local/share/mise/installs/npm-agent-browser/latest/node_modules/agent-browser/skill-data"
