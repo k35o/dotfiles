@@ -62,4 +62,4 @@ docker-compose = "5.8.1"
 "github:docker/docker-credential-helpers" = { version = "0.9.14", asset_pattern = "docker-credential-osxkeychain-*.darwin-arm64", rename_exe = "docker-credential-osxkeychain" }
 
 # シークレット管理
-fnox = "1.54.0"
+fnox = "1.55.0"
